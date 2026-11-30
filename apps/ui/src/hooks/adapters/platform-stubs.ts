@@ -19,6 +19,13 @@ export const webPlatformStubs: PlatformApi = {
     setUserAgent: noop,
     clearCache: noop,
     cacheInfo: async () => ({ bytes: 0 }),
+    sourceContexts: async () => [],
+    captureSources: async () => ({
+      generation: 0,
+      documentURL: "",
+      sources: [],
+    }),
+    locateSource: async () => false,
     clearWebsiteData: noop,
     pluginReady: noop,
     showDownloadDialog: noop,

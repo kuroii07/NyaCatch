@@ -475,6 +475,13 @@ export interface PlatformApi {
     clearCache(): Promise<void>;
     cacheInfo(): Promise<{ bytes: number }>;
     clearWebsiteData(): Promise<void>;
+    sourceContexts(): Promise<
+      import("../sniff/captured-source").CapturedSourceContext[]
+    >;
+    locateSource(mediaKey: string): Promise<boolean>;
+    captureSources(): Promise<
+      import("../sniff/captured-source").CapturedPageSnapshot
+    >;
     pluginReady(): Promise<void>;
     showDownloadDialog(data: Omit<DownloadTask, "id">[]): Promise<void>;
     dismissOverlayDialog(): Promise<void>;

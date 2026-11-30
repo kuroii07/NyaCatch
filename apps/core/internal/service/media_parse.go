@@ -49,20 +49,24 @@ func mediaParseKind(message string) string {
 		return false
 	}
 	switch {
+	case contains("drm protected", "fairplay", "widevine", "com.apple.streamingkeydelivery"):
+		return "drm"
 	case contains("deadline exceeded", "timed out", "timeout"):
 		return "timeout"
-	case contains("http 429", "too many requests", "rate limit", "rate-limit"):
+	case contains("http 429", "http error 429", "too many requests", "rate limit", "rate-limit"):
 		return "rate-limit"
-	case contains("http 401", "http 403", "private tweet", "requires login", "sign in", "not authorized"):
+	case contains("http 401", "http 403", "http error 401", "http error 403", "private tweet", "private video", "requires login", "sign in", "logged-in", "fresh cookies", "authentication is required", "password protected", "not authorized"):
 		return "restricted"
-	case contains("http 502", "http 503", "http 504", "invalid public x response", "response does not match", "response exceeds"):
+	case contains("http 502", "http 503", "http 504", "http error 502", "http error 503", "http error 504", "invalid public x response", "response does not match", "response exceeds"):
 		return "service"
 	case contains("could not be reached", "could not be read", "connection", "network", "tls", "proxy", "dns"):
 		return "network"
 	case contains("verification failed", "tracks could not be verified", "ffprobe"):
 		return "verification"
-	case contains("no video could be found", "http 404", "no supported resources", "unavailable", "unsupported media", "unsupported photo"):
+	case contains("no video could be found", "http 404", "http error 404", "no supported resources", "unavailable", "does not exist", "has been removed", "has been deleted", "no longer present", "unsupported media", "unsupported photo"):
 		return "unavailable"
+	case contains("unsupported url", "no video formats found", "no formats found", "requested format is not available", "no downloadable video or audio"):
+		return "unsupported"
 	default:
 		return "unknown"
 	}

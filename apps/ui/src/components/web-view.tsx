@@ -28,7 +28,7 @@ const WebView: FC<WebViewProps> = ({ className }) => {
   const resizeObserver = useRef<ResizeObserver>(null);
   const rafId = useRef<number>(0);
 
-  const { browser } = usePlatform();
+  const { browser, on, off } = usePlatform();
 
   useEffect(() => {
     if (!webviewRef.current) return;
@@ -51,7 +51,20 @@ const WebView: FC<WebViewProps> = ({ className }) => {
     resizeObserver.current.observe(webviewRef.current);
     browser.show();
 
+    // A shared native view can be detached by the independent window's cleanup
+    // while this placeholder stays mounted. Reclaim it only when this owner
+    // receives the loaded page, using this owner's current drawer bounds.
+    const restoreView = () => {
+      if (!webviewRef.current?.isConnected) return;
+      browser.setBounds(
+        computeRect(webviewRef.current.getBoundingClientRect()),
+      );
+      browser.show();
+    };
+    on("browser:domReady", restoreView);
+
     return () => {
+      off("browser:domReady", restoreView);
       if (rafId.current) cancelAnimationFrame(rafId.current);
       resizeObserver.current?.disconnect();
       browser.hide();

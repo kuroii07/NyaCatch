@@ -36,6 +36,8 @@ import { TaskThumbnail } from "./task-thumbnail";
 import { conversionModes } from "@/pages/converter-page/converter-workspace";
 import type { ConversionMode } from "@/pages/converter-page/converter-model";
 import "./media-task-row.css";
+import { MediaHandoffMenu } from "./media-handoff-menu";
+import { MediaFailureGuide } from "./media-failure-guide";
 
 interface Props {
   task: DownloadTaskWithFile;
@@ -50,6 +52,8 @@ interface Props {
   onRemove?: () => void;
   onConvert?: (mode: ConversionMode) => void;
   onTrim?: () => void;
+  handoffPaths?: string[];
+  handoffDisabledReason?: string;
 }
 
 export function MediaTaskRow({
@@ -63,6 +67,8 @@ export function MediaTaskRow({
   onRemove,
   onConvert,
   onTrim,
+  handoffPaths,
+  handoffDisabledReason,
 }: Props) {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -336,6 +342,14 @@ export function MediaTaskRow({
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
         >
+          <MediaHandoffMenu
+            paths={
+              handoffPaths ||
+              (status === "success" && task.exists && output ? [output] : [])
+            }
+            disabledReason={busy ? "mhSending" : handoffDisabledReason}
+            testId={`task-handoff-${task.id}`}
+          />
           <Tooltip
             title={t(
               active
@@ -462,6 +476,9 @@ export function MediaTaskRow({
           <p className="wb-error-text" role="alert">
             {logsError}
           </p>
+        )}
+        {status === "failed" && logs && !logsLoading && !logsError && (
+          <MediaFailureGuide heading detail={logs} sourceURL={task.url} />
         )}
         <pre
           className="v4-task-log"

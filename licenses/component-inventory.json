@@ -1,5 +1,5 @@
 {
-  "version": "0.25.0",
+  "version": "0.28.0",
   "binaries": [
     {
       "name": "aria2c.exe",
@@ -30,5 +30,5 @@
       "sha256": "33121d192d706e62f684a06f80918e3f3a8ba52ac3a65213b6951c39c7d9f555"
     }
   ],
-  "sourceAsset": "NyaCatch-0.25.0-third-party-sources.zip"
+  "sourceAsset": "NyaCatch-0.28.0-third-party-sources.zip"
 }

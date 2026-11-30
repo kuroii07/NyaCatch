@@ -92,6 +92,9 @@ func BuildMediaArguments(p DownloadParams, binaryDir, report, proxy string) ([]s
 	if proxy != "" {
 		args = append(args, "--proxy", proxy)
 	}
+	if postmedia.IsVimeoSource(p.URL) {
+		args = append(args, postmedia.PluginArguments(binaryDir, p.URL)...)
+	}
 	return append(args, "--", p.URL), nil
 }
 

@@ -1,13 +1,37 @@
 import { useMemoizedFn } from "ahooks";
 import { App, Input } from "antd";
-import { FileSearch, Search, Settings2, Trash2, X } from "lucide-react";
-import { memo, useMemo, useRef, useState } from "react";
+import {
+  FileSearch,
+  Search,
+  Settings2,
+  Trash2,
+  X,
+  ScanSearch,
+  MapPin,
+  Film,
+  FileMusic,
+  RefreshCw,
+} from "lucide-react";
+import {
+  capturedContextKey,
+  capturedXIdentity,
+  type CapturedSourceContext,
+} from "@mediago/shared-common";
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { createDownloadTasks } from "@/api/download-task";
 import { usePlatform } from "@/hooks/use-platform";
 import {
   browserSourcesSelector,
+  BrowserStatus,
   type SourceData,
   setBrowserSelector,
   useBrowserStore,
@@ -16,8 +40,13 @@ import {
   filterSources,
   sourceGroup,
   sourceHost,
+  sourceFilename,
+  sourceDownloadName,
   type SourceGroup,
+  groupCapturedSources,
+  type CapturedGroup,
 } from "../source-model";
+import { useSourceContexts } from "../use-source-contexts";
 
 const groupKeys = {
   all: "seAll",
@@ -32,6 +61,15 @@ interface SourceItemProps {
   onDelete: (url: string) => void;
   onEdit: (items: SourceData[]) => void;
   onDownload: (item: SourceData) => void;
+  children?: ReactNode;
+  deleteLabel?: string;
+  title?: string;
+  context?: CapturedSourceContext;
+  identity?: string;
+  format?: string;
+  onLocate?: () => void;
+  locating?: boolean;
+  kind?: CapturedGroup["variants"][number]["kind"];
 }
 
 const SourceItem = memo(function SourceItem({
@@ -40,27 +78,114 @@ const SourceItem = memo(function SourceItem({
   onDelete,
   onEdit,
   onDownload,
+  children,
+  deleteLabel,
+  title,
+  context,
+  identity,
+  format,
+  onLocate,
+  locating,
+  kind,
 }: SourceItemProps) {
   const { t } = useTranslation();
+  const [failedPoster, setFailedPoster] = useState("");
   return (
     <article className="se-resource" data-testid="source-resource">
       <div className="se-resource-meta">
-        <span>{t(groupKeys[sourceGroup(item.type)])}</span>
+        <span data-testid="source-role">
+          {t(
+            kind === "master"
+              ? "seMasterPlaylist"
+              : kind === "audio"
+                ? "seAudioSubstream"
+                : kind === "video"
+                  ? "seVideoSubstream"
+                  : groupKeys[sourceGroup(item.type)],
+          )}
+        </span>
         <small>{sourceHost(item.url)}</small>
       </div>
-      <h3 title={item.name}>
-        {item.name || sourceHost(item.url) || t("seUntitled")}
-      </h3>
+      <div className="se-resource-identity">
+        <div className="se-resource-poster">
+          {context?.poster && failedPoster !== context.poster ? (
+            <img
+              src={context.poster}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              crossOrigin="anonymous"
+              onError={() => setFailedPoster(context.poster)}
+              data-testid="source-poster"
+            />
+          ) : kind === "audio" ? (
+            <FileMusic size={24} aria-hidden="true" />
+          ) : (
+            <Film size={24} aria-hidden="true" />
+          )}
+        </div>
+        <div className="se-resource-description">
+          <h3 title={title || item.name}>
+            {title || item.name || sourceHost(item.url) || t("seUntitled")}
+          </h3>
+          {context?.author && (
+            <p
+              className="se-source-author"
+              title={context.author}
+              data-testid="source-author"
+            >
+              {context.author}
+            </p>
+          )}
+          {format && <p className="se-source-format">{format}</p>}
+          {!identity && sourceGroup(item.type) !== "platform" && (
+            <p className="se-source-id" title={sourceFilename(item.url)}>
+              {sourceFilename(item.url)}
+            </p>
+          )}
+          {identity && (
+            <p className="se-source-id" title={identity}>
+              {t("seMediaIdentity", { id: identity })}
+            </p>
+          )}
+        </div>
+      </div>
+      {!context?.postURL && identity && (
+        <p className="se-context-note">{t("seContextUnknown")}</p>
+      )}
+      {(kind === "master" || kind === "video" || kind === "audio") && (
+        <p className="se-context-note" data-testid="source-stream-hint">
+          {t(kind === "master" ? "seMasterHint" : "seSubstreamHint")}
+        </p>
+      )}
+      {children}
       <details className="se-resource-details">
         <summary>{t("seDetails")}</summary>
+        <p>
+          {t("seSourcePage", {
+            name: item.name || sourceHost(item.documentURL),
+          })}
+        </p>
         <code>{item.url}</code>
       </details>
       <div className="se-resource-actions">
+        {onLocate && (
+          <button
+            type="button"
+            className="wb-secondary"
+            data-testid="source-locate"
+            disabled={pending || locating}
+            onClick={onLocate}
+          >
+            <MapPin size={14} aria-hidden="true" />
+            {t(locating ? "seLocating" : "seLocateVideo")}
+          </button>
+        )}
         <button
           type="button"
           className="wb-icon-button"
-          aria-label={t("delete")}
-          title={t("delete")}
+          aria-label={deleteLabel || t("delete")}
+          title={deleteLabel || t("delete")}
           onClick={() => onDelete(item.url)}
           disabled={pending}
         >
@@ -81,16 +206,202 @@ const SourceItem = memo(function SourceItem({
           onClick={() => onDownload(item)}
           disabled={pending}
         >
-          {t(pending ? "seSubmitting" : "downloadNow")}
+          {t(
+            pending
+              ? "seSubmitting"
+              : kind === "audio"
+                ? "seDownloadAudioSubstream"
+                : kind === "video"
+                  ? "seDownloadVideoSubstream"
+                  : "downloadNow",
+          )}
         </button>
       </div>
     </article>
   );
 });
 
+function ResourceGroup({
+  group,
+  pending,
+  onDelete,
+  onEdit,
+  onDownload,
+  position,
+  context,
+}: {
+  group: CapturedGroup;
+  pending: string[];
+  onDelete: (url: string) => void;
+  onEdit: (items: SourceData[]) => void;
+  onDownload: (item: SourceData) => void;
+  position: number;
+  context?: CapturedSourceContext;
+}) {
+  const { t } = useTranslation();
+  const [choice, setChoice] = useState("");
+  const [request, setRequest] = useState("");
+  const [locating, setLocating] = useState(false);
+  const locateLock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const { browser } = usePlatform();
+  const { message } = App.useApp();
+  const variant =
+    group.variants.find((v) => v.key === choice) || group.variants[0];
+  const item =
+    variant.requests.find((r) => r.url === request) ||
+    variant.requests[variant.requests.length - 1];
+  const busy = group.requests.some((r) => pending.includes(r.url));
+  const hasMaster = group.variants.some((v) => v.kind === "master");
+  const visibleVariants = hasMaster
+    ? group.variants.filter(
+        (v) => (v.kind !== "audio" && v.kind !== "video") || v === variant,
+      )
+    : group.variants;
+  const identity = capturedXIdentity(item.url);
+  const format = [
+    identity?.width && identity.height
+      ? `${identity.width}×${identity.height}`
+      : "",
+    identity?.format ||
+      /\.(mp4|m3u8|webm|m4a|mp3)(?:[?#]|$)/i.exec(item.url)?.[1]?.toUpperCase(),
+    identity?.codec,
+    identity?.bitrate ? `${Math.round(identity.bitrate / 1000)} kbps` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const title =
+    context?.title ||
+    (sourceGroup(item.type) === "platform"
+      ? item.name
+      : t("seResourceNumber", { number: String(position).padStart(2, "0") }));
+  const selected = context?.title
+    ? { ...item, name: sourceDownloadName(context.title) }
+    : item;
+  function variantLabel(v: CapturedGroup["variants"][number]) {
+    const quality = v.height
+      ? `${v.height}p`
+      : t(sourceGroup(v.type) === "stream" ? "sePlaylist" : "seUnknownQuality");
+    const name =
+      v.kind === "master"
+        ? t("seMasterPlaylist")
+        : v.kind === "audio"
+          ? t("seAudioSubstream")
+          : v.kind === "video"
+            ? `${t("seVideoSubstream")} · ${quality}`
+            : quality;
+    return [
+      name,
+      v.format || t(groupKeys[sourceGroup(v.type)]),
+      v.codec,
+      v.bitrate ? `${Math.round(v.bitrate / 1000)} kbps` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  async function locate() {
+    if (!identity || locateLock.current) return;
+    locateLock.current = true;
+    setLocating(true);
+    try {
+      if (!(await browser.locateSource(identity.key)) && mounted.current)
+        message.info(t("seLocateMissing"));
+    } catch {
+      if (mounted.current) message.error(t("seLocateFailed"));
+    } finally {
+      locateLock.current = false;
+      if (mounted.current) setLocating(false);
+    }
+  }
+  return (
+    <SourceItem
+      item={item}
+      pending={busy}
+      onEdit={() => onEdit([selected])}
+      onDownload={() => onDownload(selected)}
+      title={title}
+      context={context}
+      identity={identity?.id}
+      format={format}
+      locating={locating}
+      kind={variant.kind}
+      onLocate={identity ? () => void locate() : undefined}
+      deleteLabel={t("seRemoveGroup", { count: group.requests.length })}
+      onDelete={() => group.requests.forEach((r) => onDelete(r.url))}
+    >
+      {group.variants.length > 1 && (
+        <label className="se-variant">
+          <span>{t("seChooseVariant")}</span>
+          <select
+            data-testid="source-variant"
+            value={variant.key}
+            disabled={busy}
+            onChange={(e) => {
+              setChoice(e.target.value);
+              setRequest("");
+            }}
+          >
+            {visibleVariants.map((v) => (
+              <option key={v.key} value={v.key}>
+                {variantLabel(v)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {group.requests.length > 1 && (
+        <details
+          className="se-resource-details se-request-details"
+          data-testid="source-group-requests"
+        >
+          <summary>
+            {t(hasMaster ? "seRequestsAndTracks" : "seRequestsDetails", {
+              count: group.requests.length,
+            })}
+          </summary>
+          {group.requests.map((r) => (
+            <div className="se-original-request" key={r.url}>
+              <small>
+                {variantLabel(
+                  group.variants.find((v) =>
+                    v.requests.some((q) => q.url === r.url),
+                  ) || variant,
+                )}
+              </small>
+              <code>{r.url}</code>
+              <button
+                type="button"
+                className="wb-secondary se-use-request"
+                disabled={busy}
+                aria-pressed={r.url === item.url}
+                onClick={() => {
+                  const next = group.variants.find((v) =>
+                    v.requests.some((q) => q.url === r.url),
+                  );
+                  if (!next) return;
+                  setChoice(next.key);
+                  setRequest(r.url);
+                }}
+              >
+                {t(r.url === item.url ? "seRequestSelected" : "seUseRequest")}
+              </button>
+            </div>
+          ))}
+        </details>
+      )}
+    </SourceItem>
+  );
+}
+
 export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
   const { sources } = useBrowserStore(useShallow(browserSourcesSelector));
-  const { deleteSource, clearSources } = useBrowserStore(
+  const { deleteSource, clearSources, restoreCapture } = useBrowserStore(
     useShallow(setBrowserSelector),
   );
   const { t } = useTranslation();
@@ -100,16 +411,46 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
   const [group, setGroup] = useState<SourceGroup>("all");
   const [confirmClear, setConfirmClear] = useState(false);
   const [pending, setPending] = useState<string[]>([]);
+  const pageStatus = useBrowserStore((state) => state.status);
+  const [recapturing, setRecapturing] = useState(false);
+  const recaptureLock = useRef(false);
   const inFlight = useRef(new Set<string>());
+  const { contexts, refresh, reading, failed } = useSourceContexts(sources);
   const filtered = useMemo(
-    () => filterSources(sources, query, group),
-    [sources, query, group],
+    () => filterSources(sources, query, group, contexts),
+    [sources, query, group, contexts],
   );
+  const grouped = useMemo(() => groupCapturedSources(filtered), [filtered]);
+  const allGroups = useMemo(() => groupCapturedSources(sources), [sources]);
 
   const resetFilters = () => {
     setQuery("");
     setGroup("all");
   };
+  const recapture = useMemoizedFn(async () => {
+    if (
+      recaptureLock.current ||
+      pending.length ||
+      pageStatus !== BrowserStatus.Loaded
+    )
+      return;
+    recaptureLock.current = true;
+    setRecapturing(true);
+    try {
+      const editRevision = useBrowserStore.getState().captureEditRevision;
+      const snapshot = await browser.captureSources();
+      if (restoreCapture(snapshot, editRevision)) {
+        resetFilters();
+        setConfirmClear(false);
+        message.success(t("seRecaptured", { count: snapshot.sources.length }));
+      }
+    } catch {
+      message.error(t("seRecaptureFailed"));
+    } finally {
+      recaptureLock.current = false;
+      setRecapturing(false);
+    }
+  });
   const handleEdit = useMemoizedFn((items: SourceData[]) => {
     browser.showDownloadDialog(items);
   });
@@ -150,20 +491,53 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
         <h2>
           {t("seCaptured")}{" "}
           <small data-testid="source-count" aria-live="polite">
-            {t("seCount", { count: sources.length })}
+            {t("seResourceSummary", {
+              groups: allGroups.groups.length,
+              requests: sources.length,
+            })}
           </small>
         </h2>
         <div className="se-capture-heading-actions">
           <button
             type="button"
             className="wb-icon-button"
+            data-testid="source-identify"
+            aria-label={t("seIdentifySources")}
+            title={t("seIdentifySources")}
+            disabled={!sources.length || reading}
+            onClick={() => void refresh()}
+          >
+            <ScanSearch size={16} />
+          </button>
+          <button
+            type="button"
+            className="wb-icon-button"
             aria-label={t("clear")}
             title={t("clear")}
-            disabled={!sources.length || !!pending.length}
+            disabled={!sources.length || !!pending.length || recapturing}
             onClick={() => setConfirmClear(true)}
             data-testid="source-clear"
           >
             <Trash2 size={16} />
+          </button>
+          <button
+            type="button"
+            className="wb-icon-button"
+            data-testid="source-recapture"
+            aria-label={t("seRecapture")}
+            title={t("seRecaptureHint")}
+            aria-busy={recapturing}
+            disabled={
+              pageStatus !== BrowserStatus.Loaded ||
+              !!pending.length ||
+              recapturing
+            }
+            onClick={() => void recapture()}
+          >
+            <RefreshCw
+              size={16}
+              className={recapturing ? "wb-spin" : undefined}
+            />
           </button>
           <button
             type="button"
@@ -192,7 +566,7 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
               type="button"
               className="wb-secondary"
               data-testid="source-clear-confirm"
-              disabled={!!pending.length}
+              disabled={!!pending.length || recapturing}
               onClick={() => {
                 clearSources();
                 setConfirmClear(false);
@@ -226,6 +600,14 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
         </select>
       </div>
       <div className="se-resource-list" data-testid="source-resource-list">
+        {failed && (
+          <p className="se-context-note" role="status">
+            {t("seContextReadFailed")}
+          </p>
+        )}
+        {!!sources.length && (
+          <p className="se-group-hint">{t("seGroupedHint")}</p>
+        )}
         {!filtered.length ? (
           <div className="se-empty" data-testid="source-empty">
             <FileSearch size={30} aria-hidden="true" />
@@ -243,16 +625,51 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
             )}
           </div>
         ) : (
-          filtered.map((item) => (
-            <SourceItem
-              key={item.url}
-              item={item}
-              pending={pending.includes(item.url)}
+          grouped.groups.map((capturedGroup) => (
+            <ResourceGroup
+              key={capturedGroup.key}
+              group={capturedGroup}
+              pending={pending}
               onDelete={deleteSource}
               onEdit={handleEdit}
               onDownload={handleDownloadNow}
+              position={
+                allGroups.groups.findIndex(
+                  (item) => item.key === capturedGroup.key,
+                ) + 1
+              }
+              context={
+                contexts[capturedContextKey(capturedGroup.requests[0]) || ""]
+              }
             />
           ))
+        )}
+        {grouped.auxiliary.length > 0 && (
+          <details className="se-auxiliary" data-testid="source-auxiliary">
+            <summary>
+              {t("seAuxiliary", { count: grouped.auxiliary.length })}
+            </summary>
+            <p>{t("seAuxiliaryHint")}</p>
+            {grouped.auxiliary.map((item) => (
+              <SourceItem
+                key={item.url}
+                item={item}
+                pending={pending.includes(item.url)}
+                onDelete={deleteSource}
+                onEdit={handleEdit}
+                onDownload={handleDownloadNow}
+                title={(() => {
+                  try {
+                    return decodeURIComponent(
+                      new URL(item.url).pathname.split("/").pop() || "",
+                    );
+                  } catch {
+                    return t("seUntitled");
+                  }
+                })()}
+              />
+            ))}
+          </details>
         )}
       </div>
     </section>

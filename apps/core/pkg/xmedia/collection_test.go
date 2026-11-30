@@ -32,3 +32,23 @@ func TestCollectionKeepsOrderedOriginalPhotosAndExactResource(t *testing.T) {
 		t.Fatal("untrusted photo accepted")
 	}
 }
+
+func TestAttachmentLinksKeepIndexTypeAndStableIdentity(t *testing.T) {
+	body := `{"status":{"id":"2113612120076251186","media":{"all":[{"id":"100","type":"photo","url":"https://pbs.twimg.com/media/one.png"},{"id":"101","type":"video","url":"https://video.twimg.com/second.mp4"},{"id":"102","type":"video","url":"https://video.twimg.com/third.mp4"}]}}}`
+	c := fixtureClient(body, true)
+	base := strings.Split(sourceURL, "?")[0]
+	for _, method := range []func(context.Context, string) ([]byte, error){c.Metadata, func(ctx context.Context, source string) ([]byte, error) { return c.Collection(ctx, source, "") }} {
+		data, err := method(context.Background(), base+"/video/2?s=20")
+		if err != nil || !strings.Contains(string(data), "second.mp4") || strings.Contains(string(data), "third.mp4") || !strings.Contains(string(data), `"_nyacatch_resource_id":"x-video-101"`) {
+			t.Fatalf("wrong attachment: %s %v", data, err)
+		}
+	}
+	for _, suffix := range []string{"/video/1", "/photo/2", "/video/4", "/video/999999999999999999999999"} {
+		if _, err := c.Metadata(context.Background(), base+suffix); err == nil {
+			t.Fatalf("wrong attachment replaced: %s", suffix)
+		}
+	}
+	if _, err := c.Collection(context.Background(), base+"/video/2", "x-video-102"); err == nil {
+		t.Fatal("moved attachment silently replaced")
+	}
+}

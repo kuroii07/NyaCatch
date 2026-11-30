@@ -50,6 +50,7 @@ import {
   type BatchSettings,
 } from "./batch-model";
 import { runBatch } from "./batch-runner";
+import { MediaFailureGuide } from "@/components/media-failure-guide";
 import "./batch.css";
 
 export default function BatchPage() {
@@ -749,7 +750,8 @@ export default function BatchPage() {
                     }[row.status],
                   )}
                 </span>
-                {(row.status === "error" || row.status === "canceled") &&
+                {(row.status === "canceled" ||
+                  (row.status === "error" && !row.error)) &&
                   row.valid && (
                     <button
                       type="button"
@@ -771,6 +773,24 @@ export default function BatchPage() {
                     ? t("btInvalid")
                     : t(mediaParseErrorKey(row.error || "", row.url))}
                 </span>
+                {row.error && row.error !== "invalid-url" && (
+                  <MediaFailureGuide
+                    detail={row.error}
+                    sourceURL={row.url}
+                    busy={parsing || locked}
+                    retryTestId="batch-retry"
+                    onRetry={() => retry(rowIndex)}
+                    onEdit={() => {
+                      const input = document.querySelector<HTMLTextAreaElement>(
+                        '[data-testid="batch-input"]',
+                      );
+                      input?.focus();
+                      const index = input?.value.indexOf(row.url) ?? -1;
+                      if (index >= 0)
+                        input?.setSelectionRange(index, index + row.url.length);
+                    }}
+                  />
+                )}
                 {row.error && row.error !== "invalid-url" && (
                   <details>
                     <summary>{t("btDetails")}</summary>

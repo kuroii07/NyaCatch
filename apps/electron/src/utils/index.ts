@@ -1,21 +1,11 @@
 import EventEmitter from "node:events";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
-import { LRUCache } from "lru-cache";
 
 export * from "../constants";
 export { error, type IpcResponse, success } from "./ipcResponse";
 
 export function noop() {}
-
-const options: LRUCache.OptionsMaxLimit<string, boolean, unknown> = {
-  max: 5000,
-
-  // how long to live in ms
-  ttl: 1000 * 60 * 5,
-};
-
-export const urlCache = new LRUCache(options);
 
 export async function sleep(second = 1): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, second * 1000));

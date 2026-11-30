@@ -171,14 +171,10 @@ func main() {
 	// appStore (user config) takes higher priority.
 	syncAppStoreToCfg(appStore, cfg)
 
-	// If the download directory is empty, is the default value, or does not exist, use the system downloads directory
+	// Keep an explicit destination even before it exists. Downloaders create it
+	// when needed; falling back here would disagree with the saved UI setting.
 	{
 		needDefault := cfg.LocalDir == "" || cfg.LocalDir == "./downloads"
-		if !needDefault {
-			if info, err := os.Stat(cfg.LocalDir); err != nil || !info.IsDir() {
-				needDefault = true
-			}
-		}
 		if needDefault {
 			sysDownloads := getSystemDownloadsDir()
 			logger.Infof("Download dir %q unavailable, using system default: %s", cfg.LocalDir, sysDownloads)

@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { ConversionResponse } from "@mediago/shared-common";
 import { usePlatform } from "@/hooks/use-platform";
 import { NcProgress } from "@/components/nc-progress";
+import { MediaHandoffMenu } from "@/components/media-handoff-menu";
 import { useAudioHandoff } from "../converter-page/use-audio-handoff";
 import { formatTrimTime } from "../trim-page/trim-model";
 import { filenameForPath } from "../converter-page/converter-model";
@@ -238,6 +239,14 @@ export default function MergeHistory({
                 {row.status === "converting" && ` ${row.progress || 0}%`}
               </span>
               <div className="cvt-row-actions">
+                <MediaHandoffMenu
+                  paths={
+                    row.status === "done" && row.outputPath
+                      ? [row.outputPath]
+                      : []
+                  }
+                  testId={`${kind}-handoff-${row.id}`}
+                />
                 {row.status === "converting" ? (
                   <button
                     type="button"

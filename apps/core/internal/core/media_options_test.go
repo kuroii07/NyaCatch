@@ -100,3 +100,23 @@ func TestOutputNamesPreserveDottedStemAndWindowsReservedNames(t *testing.T) {
 		t.Fatalf("dotted stem truncated: %q", args[i+1])
 	}
 }
+
+func TestVimeoDownloadAndRetryKeepOriginalSourceAndUseTrustedAdapter(t *testing.T) {
+	dir := t.TempDir()
+	plugin := filepath.Join(dir, "plugins", "nyacatch", "yt_dlp_plugins", "extractor", "nyacatch_vimeo.py")
+	if err := os.MkdirAll(filepath.Dir(plugin), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plugin, []byte("# test"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	source := "https://vimeo.com/76979871?h=a%2Fb&share=x"
+	p := DownloadParams{URL: source, Name: "clip", Options: &MediaOptions{Version: 1, Mode: "video", SaveDir: dir, FormatID: "selected-format"}}
+	for _, mode := range []string{"video", "audio", "cover"} {
+		p.Options.Mode = mode
+		args, err := BuildMediaArguments(p, dir, "report", "http://127.0.0.1:7890")
+		if err != nil || !slices.Contains(args, "--plugin-dirs") || args[len(args)-1] != source || slices.Contains(args, "--ignore-no-formats-error") {
+			t.Fatalf("lost retry route: %v %v", args, err)
+		}
+	}
+}

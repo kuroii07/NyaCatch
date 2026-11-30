@@ -28,6 +28,11 @@ import {
   webviewNavigationAllowed,
 } from "./webview-navigation";
 import { desktopBrowserUserAgent } from "./browser-user-agent";
+import {
+  isXPage,
+  sourceContextScript,
+  validatedSourceContexts,
+} from "./captured-source-context";
 
 const require = createRequire(import.meta.url);
 
@@ -80,6 +85,7 @@ export default class WebviewService {
     this.setUserAgent(isMobile);
 
     this.view.webContents.on("dom-ready", this.onDomReady);
+    this.view.webContents.on("did-start-navigation", this.onDidStartNavigation);
     this.view.webContents.on("did-navigate", this.onDidNavigate);
     this.view.webContents.on("did-fail-load", this.onDidFailLoad);
     this.view.webContents.on("did-navigate-in-page", this.onDidNavigateInPage);
@@ -92,17 +98,46 @@ export default class WebviewService {
 
   onWillNavigate = preventExternalWebviewNavigation;
 
+  private beginCapture(url: string, accepting = false) {
+    if (!this.view) return;
+    const snapshot = this.sniffingHelper.beginPage(
+      { url, title: "" },
+      this.view.webContents.id,
+      accepting,
+    );
+    this.window?.webContents.send("browser:captureStarted", {
+      ...snapshot,
+      loading: !accepting,
+    });
+  }
+
+  onDidStartNavigation = (
+    _event: Event,
+    url: string,
+    isInPlace: boolean,
+    isMainFrame: boolean,
+  ) => {
+    if (!isMainFrame) return;
+    const previous = this.sniffingHelper.snapshot().documentURL;
+    if (isInPlace && previous.split("#")[0] === url.split("#")[0]) return;
+    this.beginCapture(url, isInPlace);
+  };
+
+  captureSources() {
+    return this.sniffingHelper.snapshot();
+  }
+
   onDomReady = () => {
     if (!this.view) return;
     const pageInfo = this.getPageInfo();
-    this.sniffingHelper.update(pageInfo);
+    this.sniffingHelper.update(pageInfo, true);
     this.window?.webContents.send("browser:domReady", pageInfo);
   };
 
   onDidNavigate = async () => {
     if (!this.view) return;
     const pageInfo = this.getPageInfo();
-    this.sniffingHelper.update(pageInfo);
+    this.sniffingHelper.update(pageInfo, true);
     this.window?.webContents.send("browser:didNavigate", pageInfo);
 
     try {
@@ -128,10 +163,16 @@ export default class WebviewService {
     this.logger.error(`[Webview] fail load: ${code} ${desc}`);
   };
 
-  onDidNavigateInPage = () => {
+  onDidNavigateInPage = (_event: Event, _url: string, isMainFrame: boolean) => {
+    if (!isMainFrame) return;
     if (!this.view) return;
     const pageInfo = this.getPageInfo();
-    this.sniffingHelper.update(pageInfo);
+    if (
+      this.sniffingHelper.snapshot().documentURL.split("#")[0] !==
+      pageInfo.url.split("#")[0]
+    )
+      this.beginCapture(pageInfo.url, true);
+    this.sniffingHelper.update(pageInfo, true);
     this.sniffingHelper.checkPageInfo();
     this.window?.webContents.send("browser:didNavigateInPage", pageInfo);
   };
@@ -173,6 +214,45 @@ export default class WebviewService {
       throw new Error(i18n.t("browserViewNotFound"));
     }
     return this.view.getBounds();
+  }
+
+  async sourceContexts() {
+    const view = this.view;
+    if (!view || view.webContents.isDestroyed()) return [];
+    const documentURL = view.webContents.getURL();
+    const generation = this.sniffingHelper.snapshot().generation;
+    if (!isXPage(documentURL)) return [];
+    const raw: unknown = await view.webContents.executeJavaScript(
+      sourceContextScript(),
+    );
+    if (
+      this.view !== view ||
+      this.sniffingHelper.snapshot().generation !== generation ||
+      view.webContents.isDestroyed() ||
+      view.webContents.getURL() !== documentURL
+    )
+      return [];
+    return validatedSourceContexts(raw, documentURL);
+  }
+
+  async locateSource(mediaKey: string) {
+    const view = this.view;
+    if (
+      !view ||
+      view.webContents.isDestroyed() ||
+      !isXPage(view.webContents.getURL())
+    )
+      return false;
+    const documentURL = view.webContents.getURL();
+    const found: unknown = await view.webContents.executeJavaScript(
+      sourceContextScript(mediaKey),
+    );
+    return (
+      this.view === view &&
+      !view.webContents.isDestroyed() &&
+      view.webContents.getURL() === documentURL &&
+      found === true
+    );
   }
 
   setBounds(bounds: Electron.Rectangle): void {
@@ -375,6 +455,10 @@ export default class WebviewService {
     if (!this.view) return;
     const { webContents } = this.view;
     webContents.removeListener("dom-ready", this.onDomReady);
+    webContents.removeListener(
+      "did-start-navigation",
+      this.onDidStartNavigation,
+    );
     webContents.removeListener("did-navigate", this.onDidNavigate);
     webContents.removeListener("did-fail-load", this.onDidFailLoad);
     webContents.removeListener(
@@ -388,6 +472,7 @@ export default class WebviewService {
   }
 
   destroyView() {
+    this.beginCapture("");
     if (this.view) {
       this.removeViewListeners();
       this.view.webContents.close();

@@ -7,13 +7,9 @@ import {
 } from "@mediago/shared-common";
 import { type OnSendHeadersListenerDetails, session } from "electron";
 import { inject, injectable } from "inversify";
-import {
-  formatHeaders,
-  PERSIST_WEBVIEW,
-  PRIVACY_WEBVIEW,
-  urlCache,
-} from "../utils";
+import { formatHeaders, PERSIST_WEBVIEW, PRIVACY_WEBVIEW } from "../utils";
 import ElectronLogger from "../vendor/ElectronLogger";
+import { CapturedPage } from "./captured-page";
 
 export interface SourceParams {
   url: string;
@@ -21,6 +17,7 @@ export interface SourceParams {
   name: string;
   type: DownloadType;
   headers?: string;
+  captureGeneration?: number;
 }
 
 interface PageInfo {
@@ -34,6 +31,24 @@ export class SniffingHelper extends EventEmitter {
   private pageInfo: PageInfo = { title: "", url: "" };
   private readonly prepareDelay = 1000;
   private checkTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly captures = new CapturedPage();
+  private webContentsId = 0;
+  private accepting = false;
+
+  beginPage(pageInfo: PageInfo, webContentsId: number, accepting = false) {
+    this.pageInfo = pageInfo;
+    if (this.checkTimer) {
+      clearTimeout(this.checkTimer);
+      this.checkTimer = null;
+    }
+    this.webContentsId = webContentsId;
+    this.accepting = accepting;
+    return this.captures.begin(pageInfo.url);
+  }
+
+  snapshot() {
+    return this.captures.snapshot();
+  }
 
   constructor(
     @inject(ElectronLogger)
@@ -46,15 +61,17 @@ export class SniffingHelper extends EventEmitter {
     // empty
   }
 
-  update(pageInfo: PageInfo) {
+  update(pageInfo: PageInfo, committed = false) {
+    if (!committed && (!this.accepting || pageInfo.url !== this.pageInfo.url))
+      return;
     this.pageInfo = pageInfo;
+    this.captures.updateURL(pageInfo.url);
+    this.accepting = true;
     // Cancel pending check from previous page
     if (this.checkTimer) {
       clearTimeout(this.checkTimer);
       this.checkTimer = null;
     }
-    // Reset dedup cache when navigating to a new page
-    urlCache.clear();
   }
 
   checkPageInfo() {
@@ -87,19 +104,18 @@ export class SniffingHelper extends EventEmitter {
   }
 
   send = (item: SourceParams) => {
-    const urlCacheKey = `${item.url}_${item.name}`;
-    const cacheUrl = urlCache.get(urlCacheKey);
-    if (cacheUrl) {
-      return;
-    }
+    if (!this.accepting) return;
+    const captured = this.captures.add(item);
+    if (!captured) return;
 
     this.logger.info(`[SniffingHelper] send: ${item.url}`);
-    this.emit("source", item);
-
-    urlCache.set(urlCacheKey, true);
+    this.emit("source", captured);
   };
 
   private onSendHeaders = (details: OnSendHeadersListenerDetails): void => {
+    if (!this.accepting || details.webContentsId !== this.webContentsId) return;
+    const topURL = details.frame?.top?.url;
+    if (!topURL || topURL !== this.pageInfo.url) return;
     const { url, requestHeaders } = details;
     const { title, url: documentURL } = this.pageInfo;
 

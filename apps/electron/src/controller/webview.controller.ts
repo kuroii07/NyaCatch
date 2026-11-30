@@ -10,6 +10,7 @@ import OverlayDialogService from "../services/overlay-dialog.service";
 import { TYPES } from "../types/symbols";
 import { type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 import MainWindow from "../windows/main.window";
+import BrowserWindow from "../windows/browser.window";
 import { inject, injectable } from "inversify";
 import { SniffingHelper } from "../services/sniffing-helper.service";
 import WebviewService from "../services/webview.service";
@@ -19,6 +20,7 @@ import WebviewService from "../services/webview.service";
 export default class WebviewController implements Controller {
   constructor(
     @inject(MainWindow) private readonly mainWindow: MainWindow,
+    @inject(BrowserWindow) private readonly browserWindow: BrowserWindow,
     @inject(WebviewService)
     private readonly webview: WebviewService,
     @inject(DownloaderServer)
@@ -94,6 +96,37 @@ export default class WebviewController implements Controller {
   async cacheInfo(event: IpcMainInvokeEvent) {
     this.assertMainFrame(event);
     return this.webview.cacheInfo();
+  }
+
+  private assertSourceOwner(event: IpcMainInvokeEvent) {
+    const owner = [this.mainWindow.window, this.browserWindow.window].find(
+      (window) =>
+        window && !window.isDestroyed() && window.webContents === event.sender,
+    )?.webContents;
+    if (!owner || owner.isDestroyed() || event.senderFrame !== owner.mainFrame)
+      throw Error(
+        "Only an application main frame may inspect captured sources",
+      );
+  }
+
+  @handle(IPC.browser.sourceContexts)
+  async sourceContexts(event: IpcMainInvokeEvent) {
+    this.assertSourceOwner(event);
+    return this.webview.sourceContexts();
+  }
+
+  @handle(IPC.browser.captureSources)
+  async captureSources(event: IpcMainInvokeEvent) {
+    this.assertSourceOwner(event);
+    return this.webview.captureSources();
+  }
+
+  @handle(IPC.browser.locateSource)
+  async locateSource(event: IpcMainInvokeEvent, mediaKey: string) {
+    this.assertSourceOwner(event);
+    if (typeof mediaKey !== "string")
+      throw Error("Invalid captured media identity");
+    return this.webview.locateSource(mediaKey);
   }
 
   @handle(IPC.browser.clearCache)

@@ -38,6 +38,9 @@ func TestParseProgressAndSeparateFailures(t *testing.T) {
 
 func TestParseKindsAndContextIsolation(t *testing.T) {
 	for message, expected := range map[string]string{
+		"This format is DRM protected": "drm", "Fresh cookies are needed": "restricted",
+		"HTTP Error 403": "restricted", "HTTP Error 404": "unavailable", "Video does not exist": "unavailable",
+		"Unsupported URL": "unsupported", "No video formats found": "unsupported", "HTTP Error 429": "rate-limit", "HTTP Error 503": "service",
 		"context deadline exceeded": "timeout", "public X service returned HTTP 429": "rate-limit",
 		"public X service returned HTTP 403": "restricted", "public X service could not be reached after retry": "network",
 		"public X video verification failed: ffprobe could not verify the public MP4": "verification",

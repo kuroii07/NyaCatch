@@ -221,6 +221,7 @@
   inset-inline-start: 46px;
   inset-inline-end: 8px;
   display: block;
+  text-align: start;
   opacity: 0;
   visibility: hidden;
   transform: translateX(-4px);

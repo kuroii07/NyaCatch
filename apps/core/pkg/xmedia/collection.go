@@ -54,6 +54,14 @@ func (c *Client) Collection(ctx context.Context, source, selected string) ([]byt
 	if c.InventoryOnly && len(media) == 1 && media[0].Type == "video" {
 		return nil, errors.New("post contains one video")
 	}
+	if kind, index, e := mediaSelection(source); e != nil {
+		return nil, e
+	} else if kind != "" {
+		if index > len(media) || (kind == "video" && media[index-1].Type != "video") || (kind == "photo" && media[index-1].Type != "photo") {
+			return nil, errors.New("selected X attachment is no longer present or has a different media type")
+		}
+		media = media[index-1 : index]
+	}
 	entries := []map[string]any{}
 	seen := map[string]bool{}
 	for _, m := range media {
@@ -109,6 +117,9 @@ func (c *Client) Collection(ctx context.Context, source, selected string) ([]byt
 	}
 	// Keep the existing single-video metadata shape and quality identifiers.
 	if len(entries) == 1 && entries[0]["_nyacatch_kind"] != "image" {
+		if HasMediaSelection(source) {
+			return json.Marshal(entries[0])
+		}
 		delete(entries[0], "_nyacatch_resource_id")
 		return json.Marshal(entries[0])
 	}

@@ -1,4 +1,4 @@
-import { useAsyncEffect, useMemoizedFn } from "ahooks";
+import { useMemoizedFn } from "ahooks";
 import { type FC, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
@@ -16,6 +16,7 @@ import { FavoriteList } from "./components/favorite-list";
 import { ToolBar } from "./components/tool-bar";
 import { usePlatform } from "@/hooks/use-platform";
 import { getConfig } from "@/api/config";
+import { onConfigChanged } from "@/api/events";
 import { findPlatform } from "../platforms-page/platforms";
 import "./source-extract.css";
 
@@ -65,13 +66,29 @@ const SourceExtract: FC<SourceExtractProps> = ({ page = false }) => {
     };
   }, []);
 
-  useAsyncEffect(async () => {
-    try {
-      const configData = await getConfig();
-      setAppStore(configData);
-    } catch {
-      // ignore
-    }
+  useEffect(() => {
+    let disposed = false;
+    const changed = new Set<string>();
+    const unsubscribeConfig = onConfigChanged((_event, value) =>
+      changed.add(value.key),
+    );
+    void getConfig()
+      .then((configData) => {
+        // A late bootstrap must not undo a toolbar/settings change in either window.
+        if (!disposed)
+          setAppStore(
+            Object.fromEntries(
+              Object.entries(configData).filter(([key]) => !changed.has(key)),
+            ),
+          );
+      })
+      .catch(() => {
+        /* Each visible control handles its own read failure. */
+      });
+    return () => {
+      disposed = true;
+      unsubscribeConfig();
+    };
   }, []);
 
   useEffect(() => {

@@ -344,7 +344,7 @@ func (r *MediaResolver) metadataResource(ctx context.Context, input, route, reso
 	if err == nil {
 		// yt-dlp may return only the video part of a mixed X post. Inspect the
 		// finite public inventory, while retaining the primary route for one video.
-		if _, xe := xmedia.StatusID(input); xe == nil && resource == "" && r.extract == nil {
+		if _, xe := xmedia.StatusID(input); xe == nil && !xmedia.HasMediaSelection(input) && resource == "" && r.extract == nil {
 			mediaParseProgress(ctx, "inventory")
 			if inventory, e := xmedia.FetchInventory(ctx, input, filepath.Dir(r.Binary), proxy); e == nil {
 				return inventory, nil

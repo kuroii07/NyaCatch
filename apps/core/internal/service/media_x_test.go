@@ -16,6 +16,7 @@ func TestXFallbackOnlyAfterEligiblePrimaryFailure(t *testing.T) {
 	}{
 		{"primary success", source, "", false},
 		{"public fallback", source, "No video could be found in this tweet", true},
+		{"indexed public fallback", "https://x.com/a/status/2113612120076251186/video/1", "Video #1 is unavailable", true},
 		{"other platform", "https://youtube.com/watch?v=1", "No video could be found in this tweet", false},
 		{"permission", source, "private tweet requires login", false},
 	} {
@@ -31,7 +32,7 @@ func TestXFallbackOnlyAfterEligiblePrimaryFailure(t *testing.T) {
 			if (calls == 1) != tc.fallback {
 				t.Fatalf("fallback calls=%d", calls)
 			}
-			if tc.fallback && (err != nil || p.URL != source || p.Resolver != "x-public") {
+			if tc.fallback && (err != nil || p.URL != tc.source || p.Resolver != "x-public") {
 				t.Fatalf("lost source or resolver: %+v %v", p, err)
 			}
 		})

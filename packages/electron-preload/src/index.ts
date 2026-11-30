@@ -53,6 +53,19 @@ const electronApi: PlatformApi = {
     clearWebsiteData(): Promise<void> {
       return ipcRenderer.invoke(IPC.browser.clearWebsiteData);
     },
+    sourceContexts(): Promise<
+      import("@mediago/shared-common").CapturedSourceContext[]
+    > {
+      return ipcRenderer.invoke(IPC.browser.sourceContexts);
+    },
+    locateSource(mediaKey: string): Promise<boolean> {
+      return ipcRenderer.invoke(IPC.browser.locateSource, mediaKey);
+    },
+    captureSources(): Promise<
+      import("@mediago/shared-common").CapturedPageSnapshot
+    > {
+      return ipcRenderer.invoke(IPC.browser.captureSources);
+    },
     clearCache(): Promise<void> {
       return ipcRenderer.invoke(IPC.browser.clearCache);
     },

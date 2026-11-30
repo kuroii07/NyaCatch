@@ -1,0 +1,29 @@
+.media-handoff {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.media-handoff-label {
+  display: flex;
+  flex-direction: column;
+  max-width: min(360px, 70vw);
+  white-space: normal;
+}
+.media-handoff-label small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.media-handoff-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.media-handoff-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

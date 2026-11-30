@@ -16,11 +16,11 @@ import {
   Link2,
   LoaderCircle,
   Music2,
-  RotateCcw,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { MediaFailureGuide } from "@/components/media-failure-guide";
 import { DownloadType, type Video } from "@mediago/shared-common";
 import { useSWRConfig } from "swr";
 import DownloadForm, { type DownloadFormRef } from "@/components/download-form";
@@ -690,19 +690,24 @@ export default function WorkbenchPage() {
         >
           <div className="mp-error-heading">
             <strong>{t(error)}</strong>
-            {detail && (
-              <button
-                type="button"
-                className="wb-secondary"
-                data-testid="parse-retry"
-                disabled={parsing || adding}
-                onClick={() => void parse()}
-              >
-                <RotateCcw size={15} aria-hidden />
-                {t("xpRetry")}
-              </button>
-            )}
           </div>
+          {detail && (
+            <MediaFailureGuide
+              detail={detail}
+              sourceURL={url}
+              failure={parseFailure}
+              busy={parsing || adding}
+              retryTestId="parse-retry"
+              onRetry={() => void parse()}
+              onEdit={() => {
+                const input = document.querySelector<HTMLInputElement>(
+                  '[data-testid="media-url"]',
+                );
+                input?.focus();
+                input?.select();
+              }}
+            />
+          )}
           {detail && (
             <details>
               <summary>{t("wbDetails")}</summary>
@@ -776,6 +781,11 @@ export default function WorkbenchPage() {
                       ? t("mrResourceCount", { count: resources.length })
                       : t("v4SingleResource")}
                   </span>
+                  <Tooltip title={t("meIdentifiedHint")}>
+                    <span data-testid="media-identified" tabIndex={0}>
+                      {t("meIdentified")}
+                    </span>
+                  </Tooltip>
                   {preview.resolver === "x-public" && (
                     <Tooltip title={t("pPublicRouteHint")}>
                       <span data-testid="media-public-route" tabIndex={0}>

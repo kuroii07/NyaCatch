@@ -189,6 +189,12 @@ func (s *DownloadTaskService) GetDownloadTasks(current, pageSize int, filter, lo
 				searchDir = filepath.Join(localPath, *item.Folder)
 			}
 			exists, file := CheckFileExists(item.Name, searchDir)
+			if item.Type == string(core.TypeM3U8) {
+				// N_m3u8DL-RE names the merged result <save-name>.MUX.mp4.
+				if muxed, output := CheckFileExists(item.Name+".MUX.mp4", searchDir); muxed {
+					exists, file = muxed, output
+				}
+			}
 			taskWithFile.Exists = exists
 			taskWithFile.File = file
 		}

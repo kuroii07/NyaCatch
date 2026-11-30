@@ -1,5 +1,6 @@
 import { useMemoizedFn } from "ahooks";
-import { Empty, Space, Spin } from "antd";
+import { App, Empty, Space, Spin } from "antd";
+import type { CapturedPageSnapshot } from "@mediago/shared-common";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
@@ -15,6 +16,7 @@ import {
   useBrowserStore,
 } from "@/store/browser";
 import { BrowserViewPanel } from "./browser-view-panel";
+import { MediaFailureGuide } from "@/components/media-failure-guide";
 
 export function BrowserView({
   captureOpen,
@@ -32,13 +34,16 @@ export function BrowserView({
         )
         ?.focus();
   }, [captureOpen]);
-  const { on, off } = usePlatform();
+  const { on, off, browser } = usePlatform();
+  const { message } = App.useApp();
   const { goto, goHome } = useBrowserActions();
   const { status, errMsg, errCode } = useBrowserStore(
     useShallow(browserErrorSelector),
   );
   const url = useBrowserStore((s) => s.url);
-  const { addSource } = useBrowserStore(useShallow(setBrowserSelector));
+  const { addSource, beginCapture, restoreCapture } = useBrowserStore(
+    useShallow(setBrowserSelector),
+  );
   const { t } = useTranslation();
 
   const onSourceDetected = useMemoizedFn((...args: unknown[]) => {
@@ -46,9 +51,35 @@ export function BrowserView({
   });
 
   useEffect(() => {
+    let disposed = false;
+    const reset = (...args: unknown[]) => {
+      const snapshot = args[1] as CapturedPageSnapshot;
+      beginCapture(snapshot);
+      if (snapshot.documentURL && snapshot.loading)
+        useBrowserStore
+          .getState()
+          .setBrowserStore({ status: BrowserStatus.Loading });
+    };
+    on("browser:captureStarted", reset);
     on("browser:sourceDetected", onSourceDetected);
+    void browser
+      .captureSources()
+      .then((snapshot) => {
+        if (
+          !disposed &&
+          snapshot.generation > useBrowserStore.getState().captureGeneration
+        ) {
+          beginCapture(snapshot);
+          restoreCapture(snapshot);
+        }
+      })
+      .catch(() => {
+        if (!disposed) message.warning(t("seRecaptureFailed"));
+      });
 
     return () => {
+      disposed = true;
+      off("browser:captureStarted", reset);
       off("browser:sourceDetected", onSourceDetected);
     };
   }, []);
@@ -70,9 +101,22 @@ export function BrowserView({
           <Empty
             description={`${errMsg || t("loadFailed")}${errCode ? ` (${errCode})` : ""}`}
           >
+            <MediaFailureGuide
+              heading
+              detail={`${errMsg} ${errCode || ""}`}
+              sourceURL={url}
+              onRetry={() => goto(url)}
+              retryLabel="refresh"
+              onEdit={() => {
+                const input = document.querySelector<HTMLInputElement>(
+                  '[data-testid="source-url"]',
+                );
+                input?.focus();
+                input?.select();
+              }}
+            />
             <Space>
               <Button onClick={goHome}>{t("backToHome")}</Button>
-              <Button onClick={() => goto(url)}>{t("refresh")}</Button>
             </Space>
           </Empty>
         </div>

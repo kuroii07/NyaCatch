@@ -1,4 +1,5 @@
 import { classifyMediaError } from "../../utils/media-error";
+import { mediaFailureKind } from "../../utils/media-failure-guide";
 import type {
   MediaParseFailure,
   MediaParseAttempt,
@@ -42,6 +43,8 @@ export function mediaAttemptErrorKey(attempt: MediaParseAttempt) {
     restricted: "xpCauseRestricted",
     unavailable: "xpCauseUnavailable",
     verification: "xpCauseVerification",
+    drm: "meTitle_drm",
+    unsupported: "meTitle_unsupported",
   };
   return keys[attempt.kind] || "xpCauseUnknown";
 }
@@ -51,6 +54,13 @@ export function mediaParseErrorKey(
   sourceURL: string,
   failure?: MediaParseFailure,
 ) {
+  const kind = mediaFailureKind(message, failure);
+  if (kind === "drm") return "meTitle_drm";
+  if (
+    kind === "unavailable" &&
+    !mediaParseAttempts(message, failure).some((a) => a.route === "fallback")
+  )
+    return "meTitle_unavailable";
   const fallback = mediaParseAttempts(message, failure).find(
     (a) => a.route === "fallback",
   );

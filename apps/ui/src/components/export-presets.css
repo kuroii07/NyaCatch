@@ -1,0 +1,59 @@
+.export-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--wb-line);
+}
+.export-presets-heading,
+.export-presets-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.export-presets-heading {
+  justify-content: space-between;
+}
+.export-presets-heading strong {
+  font-size: var(--nc-fs-body);
+}
+.export-presets-select {
+  width: 100%;
+  min-width: 0;
+}
+.export-presets-hint {
+  color: var(--wb-muted);
+  font-size: var(--nc-fs-caption);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.export-presets .ant-btn {
+  max-width: 100%;
+  height: auto;
+  min-height: 26px;
+  white-space: normal;
+}
+.export-presets .ant-btn > span {
+  overflow-wrap: anywhere;
+}
+.export-presets .ant-alert {
+  overflow-wrap: anywhere;
+}
+.export-presets-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 45vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.export-presets-import .ant-checkbox-wrapper {
+  min-width: 0;
+}
+.export-presets-modal-error {
+  margin-top: 12px;
+}

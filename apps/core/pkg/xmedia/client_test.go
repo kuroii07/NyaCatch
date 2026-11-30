@@ -148,3 +148,18 @@ func TestProbeParsingRequiresActualVideo(t *testing.T) {
 		t.Fatal("unidentified audio treated as silent")
 	}
 }
+
+func TestIndexedFailureRequiresMatchingSourceAndNoPermissionError(t *testing.T) {
+	source := "https://x.com/a/status/2113612120076251186/video/2"
+	if !ShouldFallback(source, "ERROR: [twitter] 2113612120076251186: Video #2 is unavailable") {
+		t.Fatal("indexed public fallback missing")
+	}
+	for _, detail := range []string{"Video #1 is unavailable", "private tweet requires login; Video #2 is unavailable", "HTTP Error 403; Video #2 is unavailable"} {
+		if ShouldFallback(source, detail) {
+			t.Fatalf("ineligible fallback: %s", detail)
+		}
+	}
+	if ShouldFallback(sourceURL, "Video #2 is unavailable") {
+		t.Fatal("plain post treated as indexed")
+	}
+}

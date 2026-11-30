@@ -1,17 +1,10 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import { App, Dropdown } from "antd";
 import useSWR, { useSWRConfig } from "swr";
 import { useTranslation } from "react-i18next";
 import { DownloadFilter, DownloadType } from "@mediago/shared-common";
-import {
-  Play,
-  RefreshCw,
-  Search,
-  Square,
-  Trash2,
-  Scissors,
-} from "lucide-react";
+import { Play, RefreshCw, Search, Square, Trash2 } from "lucide-react";
 import {
   getDownloadTasks,
   startDownload,
@@ -25,18 +18,15 @@ import { useUrlInvoke } from "@/hooks/use-url-invoke";
 import DownloadForm, { type DownloadFormRef } from "@/components/download-form";
 import { MediaTaskRow } from "@/components/media-task-row";
 import { canRemove, canStart, selectTaskIds } from "./task-selection";
-import { usePlatform } from "@/hooks/use-platform";
 import { isWeb } from "@/utils";
-import { useConverterWorkspace } from "@/store/converter-workspace";
+import { MediaHandoffMenu } from "@/components/media-handoff-menu";
+import { useMediaHandoff } from "@/hooks/use-media-handoff";
 import {
-  appendConverterDraft,
-  conversionModes,
-} from "../converter-page/converter-workspace";
+  mediaHandoffTargets,
+  type MediaHandoffTarget,
+} from "@/lib/media-handoff";
+import { conversionModes } from "../converter-page/converter-workspace";
 import type { ConversionMode } from "../converter-page/converter-model";
-import { useTrimWorkspace } from "@/store/trim-workspace";
-import { resetTrimSource } from "../trim-page/trim-model";
-import { useAudioHandoff } from "../converter-page/use-audio-handoff";
-import { audioInputIssue } from "../converter-page/audio-model";
 
 export default function TasksPage({
   filter = DownloadFilter.list,
@@ -45,9 +35,7 @@ export default function TasksPage({
 }) {
   const { t } = useTranslation();
   const { message, modal } = App.useApp();
-  const navigate = useNavigate();
-  const { shell } = usePlatform();
-  const { send: sendAudio, sending: sendingAudio } = useAudioHandoff();
+  const handoff = useMediaHandoff();
   const { mutate: mutateCache } = useSWRConfig();
   const local = useAppStore((state) => state.local);
   const [params] = useSearchParams();
@@ -64,7 +52,6 @@ export default function TasksPage({
   const running = useRef(false);
   const anchor = useRef<number | undefined>(undefined);
   const contextIds = useRef<number[]>([]);
-  const transferGeneration = useRef(0);
   const form = useRef<DownloadFormRef>(null);
   const id = useId();
   const { data, error, isLoading, mutate } = useSWR(
@@ -99,9 +86,6 @@ export default function TasksPage({
     setPage(1);
     setStatus("");
     setSelected([]);
-    return () => {
-      transferGeneration.current++;
-    };
   }, [filter]);
   useEffect(() => {
     setSelected((current) => current.filter((value) => ids.includes(value)));
@@ -178,163 +162,19 @@ export default function TasksPage({
         ),
     });
   }
+  function pathsFor(idsToUse: number[]) {
+    return idsToUse.map((taskId) => {
+      const task = tasks.find((item) => item.id === taskId);
+      return task?.status === "success" && task.exists
+        ? task.file || task.outputPath || ""
+        : "";
+    });
+  }
   async function sendToConverter(idsToUse: number[], mode: ConversionMode) {
-    if (running.current) return;
-    if (
-      useConverterWorkspace.getState().submitting ||
-      useConverterWorkspace.getState().workspace.submission !== "idle"
-    ) {
-      message.warning(t("c11Locked"));
-      return;
-    }
-    const targets = tasks
-      .filter(
-        (task) =>
-          idsToUse.includes(task.id) &&
-          task.status === "success" &&
-          task.exists &&
-          (task.file || task.outputPath),
-      )
-      .slice(0, 20);
-    if (!targets.length) {
-      message.warning(t("c11NoFiles"));
-      return;
-    }
-    running.current = true;
-    setBusy(true);
-    const ticket = ++transferGeneration.current;
-    try {
-      const files = await shell.checkFiles(
-        targets.map((task) => task.file || task.outputPath || ""),
-        mode === "audio",
-      );
-      if (ticket !== transferGeneration.current) return;
-      const store = useConverterWorkspace.getState();
-      if (store.submitting || store.workspace.submission !== "idle") {
-        message.warning(t("c11Locked"));
-        return;
-      }
-      const result = appendConverterDraft(
-        store.workspace,
-        mode,
-        files
-          .filter(
-            (file) =>
-              file.available &&
-              (mode !== "audio" ||
-                !audioInputIssue(
-                  file,
-                  store.workspace.formats.audio === "original",
-                )),
-          )
-          .map((file) => file.path),
-      );
-      const added = result.paths.length - store.workspace.drafts[mode].length;
-      if (!added) {
-        message.warning(t("c11NoFiles"));
-        return;
-      }
-      if (!store.save(() => result.workspace)) {
-        message.error(t("c11StorageError"));
-        return;
-      }
-      message.success(t("c11Sent", { count: added }));
-      if (idsToUse.length > added)
-        message.warning(t("c11Skipped", { count: idsToUse.length - added }));
-      navigate("/converter");
-    } catch (reason) {
-      message.error(
-        reason instanceof Error ? reason.message : t("c11CheckFailed"),
-      );
-    } finally {
-      running.current = false;
-      setBusy(false);
-    }
+    if (!running.current) await handoff.send(mode, pathsFor(idsToUse));
   }
   async function sendToTrim(idsToUse: number[]) {
-    if (running.current) return;
-    const target = tasks.find((task) => idsToUse.includes(task.id));
-    if (
-      idsToUse.length !== 1 ||
-      !target ||
-      target.status !== "success" ||
-      !target.exists ||
-      !(target.file || target.outputPath)
-    ) {
-      message.warning(t("trOneCompleted"));
-      return;
-    }
-    if (
-      useTrimWorkspace.getState().busy ||
-      useTrimWorkspace.getState().draft.locked
-    ) {
-      message.warning(t("trTransferLocked"));
-      return;
-    }
-    const ticket = ++transferGeneration.current;
-    running.current = true;
-    setBusy(true);
-    try {
-      const [file] = await shell.checkFiles(
-        [target.file || target.outputPath || ""],
-        true,
-      );
-      if (ticket !== transferGeneration.current) return;
-      if (
-        !file?.available ||
-        !file.media ||
-        file.media.durationMs <= 0 ||
-        !(file.media.hasVideo || file.media.hasAudio)
-      ) {
-        message.warning(t("trReadFailed"));
-        return;
-      }
-      const before = useTrimWorkspace.getState().draft;
-      if (before.locked || useTrimWorkspace.getState().busy) {
-        message.warning(t("trTransferLocked"));
-        return;
-      }
-      if (before.path && before.path !== file.path) {
-        const replace = await new Promise<boolean>((resolve) =>
-          modal.confirm({
-            title: t("trReplaceTitle"),
-            content: t("trReplaceHint"),
-            okText: t("trReplace"),
-            cancelText: t("cancel"),
-            onOk: () => {
-              resolve(true);
-            },
-            onCancel: () => {
-              resolve(false);
-            },
-          }),
-        );
-        if (!replace || ticket !== transferGeneration.current) return;
-      }
-      const store = useTrimWorkspace.getState();
-      if (store.busy || store.draft.locked) {
-        message.warning(t("trTransferLocked"));
-        return;
-      }
-      if (store.draft !== before) {
-        message.warning(t("trDraftChanged"));
-        return;
-      }
-      if (
-        before.path !== file.path &&
-        !store.save((draft) => resetTrimSource(draft, file.path))
-      ) {
-        message.error(t("c11StorageError"));
-        return;
-      }
-      navigate("/trim");
-      message.success(t("trSentToTrim"));
-    } catch {
-      message.error(t("c11CheckFailed"));
-    } finally {
-      running.current = false;
-      setBusy(false);
-    }
+    if (!running.current) await handoff.send("trim", pathsFor(idsToUse));
   }
   const conversionMenu = conversionModes.map((mode) => ({
     key: "convert-" + mode,
@@ -443,69 +283,12 @@ export default function TasksPage({
           </span>
         </label>
         <div>
-          {filter === DownloadFilter.done && !isWeb && (
-            <button
-              type="button"
-              data-testid="send-to-trim"
-              disabled={
-                busy || selectedTasks.length !== 1 || !selectedTasks[0]?.exists
-              }
-              onClick={() => void sendToTrim(selected)}
-            >
-              <Scissors size={15} />
-              {t("trSendToTrim")}
-            </button>
-          )}
-          {filter === DownloadFilter.done && !isWeb && (
-            <button
-              type="button"
-              className="wb-secondary"
-              data-testid="send-to-audio"
-              disabled={
-                busy ||
-                sendingAudio ||
-                !selectedTasks.some(
-                  (task) => task.status === "success" && task.exists,
-                )
-              }
-              onClick={() =>
-                void sendAudio(
-                  selectedTasks
-                    .filter((task) => task.status === "success" && task.exists)
-                    .map((task) => task.file || task.outputPath || ""),
-                )
-              }
-            >
-              {t("axSend")}
-            </button>
-          )}
-          {filter === DownloadFilter.done && !isWeb && (
-            <Dropdown
-              trigger={["click"]}
-              menu={{
-                items: conversionMenu,
-                onClick: ({ key }) =>
-                  void sendToConverter(
-                    selected,
-                    key.slice(8) as ConversionMode,
-                  ),
-              }}
-            >
-              <button
-                type="button"
-                disabled={
-                  busy ||
-                  !selectedTasks.some(
-                    (task) => task.status === "success" && task.exists,
-                  )
-                }
-                data-testid="send-to-converter"
-              >
-                <RefreshCw size={15} />
-                {t("c11SendToConverter")}
-              </button>
-            </Dropdown>
-          )}
+          <MediaHandoffMenu
+            compact={false}
+            paths={pathsFor(selected)}
+            disabledReason={busy ? "mhSending" : undefined}
+            testId="tasks-handoff"
+          />
           <button
             type="button"
             disabled={busy || !canBulkStart}
@@ -564,6 +347,32 @@ export default function TasksPage({
             trigger={["contextMenu"]}
             menu={{
               items: [
+                {
+                  key: "handoff",
+                  label: t("mhContinue"),
+                  disabled:
+                    busy ||
+                    !!handoff.sourceReason(
+                      pathsFor(
+                        selected.includes(task.id) ? selected : [task.id],
+                      ),
+                    ),
+                  children: mediaHandoffTargets.map((target) => {
+                    const issue = handoff.reason(
+                      target,
+                      pathsFor(
+                        selected.includes(task.id) ? selected : [task.id],
+                      ),
+                    );
+                    return {
+                      key: `handoff-${target}`,
+                      disabled: !!issue,
+                      label: issue
+                        ? `${t(`mhTarget_${target}`)} · ${t(issue)}`
+                        : t(`mhTarget_${target}`),
+                    };
+                  }),
+                },
                 ...(filter === DownloadFilter.done && !isWeb
                   ? [
                       {
@@ -625,7 +434,13 @@ export default function TasksPage({
                 },
               ],
               onClick: ({ key }) => {
-                if (key.startsWith("convert-"))
+                if (key.startsWith("handoff-")) {
+                  if (!running.current)
+                    void handoff.send(
+                      key.slice(8) as MediaHandoffTarget,
+                      pathsFor(contextIds.current),
+                    );
+                } else if (key.startsWith("convert-"))
                   void sendToConverter(
                     contextIds.current,
                     key.slice(8) as ConversionMode,
@@ -646,6 +461,10 @@ export default function TasksPage({
             >
               <MediaTaskRow
                 task={task}
+                handoffPaths={pathsFor(
+                  selected.includes(task.id) ? selected : [task.id],
+                )}
+                handoffDisabledReason={busy ? "mhSending" : undefined}
                 selected={selected.includes(task.id)}
                 refresh={refresh}
                 onTrim={

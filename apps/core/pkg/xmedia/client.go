@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -19,7 +20,29 @@ import (
 const Resolver = "x-public"
 const maxJSON = 2 * 1024 * 1024
 
-var statusPath = regexp.MustCompile(`^/(?:[A-Za-z0-9_]+|i/web)/status/([0-9]{15,22})(?:/(?:video|photo)/[1-9][0-9]*)?/?$`)
+var statusPath = regexp.MustCompile(`^/(?:[A-Za-z0-9_]+|i/web)/status/([0-9]{15,22})(?:/(video|photo)/([1-9][0-9]*))?/?$`)
+
+// The suffix indexes the ordered attachments, including photos in a mixed post.
+func mediaSelection(source string) (string, int, error) {
+	if _, err := StatusID(source); err != nil {
+		return "", 0, err
+	}
+	u, _ := url.Parse(source)
+	m := statusPath.FindStringSubmatch(u.EscapedPath())
+	if m[2] == "" {
+		return "", 0, nil
+	}
+	i, err := strconv.Atoi(m[3])
+	if err != nil || i > 20 {
+		return "", 0, errors.New("X media index is outside the supported range")
+	}
+	return m[2], i, nil
+}
+
+func HasMediaSelection(source string) bool {
+	kind, _, err := mediaSelection(source)
+	return err == nil && kind != ""
+}
 
 func StatusID(source string) (string, error) {
 	u, err := url.Parse(source)
@@ -35,6 +58,12 @@ func StatusID(source string) (string, error) {
 	if m == nil {
 		return "", errors.New("a single X status link is required")
 	}
+	if m[3] != "" {
+		i, err := strconv.Atoi(m[3])
+		if err != nil || i > 20 {
+			return "", errors.New("X media index is outside the supported range")
+		}
+	}
 	return m[1], nil
 }
 
@@ -43,6 +72,12 @@ func ShouldFallback(source, detail string) bool {
 		return false
 	}
 	detail = strings.ToLower(detail)
+	if kind, index, err := mediaSelection(source); err == nil && kind == "video" &&
+		strings.Contains(detail, fmt.Sprintf("video #%d is unavailable", index)) &&
+		!strings.Contains(detail, "private") && !strings.Contains(detail, "sign in") &&
+		!strings.Contains(detail, "requires login") && !strings.Contains(detail, "http error 403") && !strings.Contains(detail, "http error 401") {
+		return true
+	}
 	for _, known := range []string{"no video could be found in this tweet", "unable to extract tweet", "unable to extract status", "unable to download json metadata"} {
 		if strings.Contains(detail, known) {
 			return true
@@ -132,6 +167,9 @@ type publicStatus struct {
 }
 
 func (c *Client) Metadata(ctx context.Context, source string) ([]byte, error) {
+	if HasMediaSelection(source) {
+		return c.Collection(ctx, source, "")
+	}
 	id, err := StatusID(source)
 	if err != nil {
 		return nil, err

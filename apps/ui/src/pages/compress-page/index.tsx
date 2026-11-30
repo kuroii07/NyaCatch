@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import useSWR from "swr";
 import { App } from "antd";
+import { ExportPresets } from "@/components/export-presets";
+import {
+  applyCompressionExportRecipe,
+  compressionExportRecipe,
+} from "@/lib/export-presets";
 import {
   Clapperboard,
   FolderOpen,
@@ -1029,6 +1034,28 @@ export default function CompressPage() {
           </section>
           <aside className="cvt-settings">
             <div className="cvt-settings-scroll">
+              <ExportPresets
+                kind="compress"
+                disabled={disabled || adding.current}
+                getCurrent={() =>
+                  compressionExportRecipe(
+                    useCompressionWorkspace.getState().draft,
+                  )
+                }
+                onApply={(preset) => {
+                  const state = useCompressionWorkspace.getState();
+                  const next = applyCompressionExportRecipe(
+                    state.draft,
+                    preset,
+                    files,
+                    encoders.error ? undefined : encoders.data,
+                    state.busy || adding.current,
+                    reading,
+                    encoders.isValidating,
+                  );
+                  return save(() => next);
+                }}
+              />
               <div
                 className="cvt-quality compress-mode"
                 role="group"

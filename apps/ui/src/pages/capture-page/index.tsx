@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
+import { ExportPresets } from "@/components/export-presets";
+import {
+  applyCaptureExportRecipe,
+  captureExportRecipe,
+} from "@/lib/export-presets";
 import {
   Camera,
   Film,
@@ -538,6 +543,24 @@ export default function CapturePage() {
           </section>
           <aside className="cvt-settings capture-settings">
             <div className="cvt-settings-scroll">
+              <ExportPresets
+                kind={draft.mode}
+                disabled={disabled || adding.current}
+                getCurrent={() =>
+                  captureExportRecipe(useCaptureWorkspace.getState().draft)
+                }
+                onApply={(preset) => {
+                  const state = useCaptureWorkspace.getState();
+                  const next = applyCaptureExportRecipe(
+                    state.draft,
+                    preset,
+                    file ? [file] : [],
+                    state.busy || adding.current,
+                    reading,
+                  );
+                  return save(() => next);
+                }}
+              />
               <div
                 className="capture-modes"
                 role="tablist"

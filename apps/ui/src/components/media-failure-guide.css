@@ -1,0 +1,36 @@
+.media-failure-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  margin: 8px 0;
+}
+.media-failure-guide p {
+  margin: 0;
+  font-size: var(--nc-fs-caption);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.media-failure-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.media-failure-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  white-space: normal;
+}
+.batch-row-error .media-failure-guide {
+  flex-basis: 100%;
+}
+.media-identified {
+  display: inline-flex;
+  margin: 0 0 6px;
+  font-size: var(--nc-fs-caption);
+  color: var(--wb-muted);
+}

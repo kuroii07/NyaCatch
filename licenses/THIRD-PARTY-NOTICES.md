@@ -1,4 +1,4 @@
-# Third-party components in NyaCatch 0.25.0
+# Third-party components in NyaCatch 0.28.0
 
 NyaCatch is based on MediaGo 3.5.0 (MIT), retaining upstream copyright. The application license does not replace component licenses.
 
@@ -9,7 +9,7 @@ NyaCatch is based on MediaGo 3.5.0 (MIT), retaining upstream copyright. The appl
 - N_m3u8DL-RE 0.3.0-beta, BBDown 1.6.3 and legacy mediago-core 0.2.1: upstream notices apply; see the supplied license files and component inventory.
 - Electron/Chromium notices are at the application root: LICENSE.electron.txt and LICENSES.chromium.html. The Ghostery preload license is attached.
 
-The release separately provides NyaCatch-0.25.0-third-party-sources.zip alongside executable downloads at https://github.com/kuroii07/NyaCatch/releases/tag/v0.25.0 . Its source manifest records repository refs, source URLs and SHA256 values. NyaCatch application source is available from that tag, with build instructions in docs/nyacatch/development.md.
+The release separately provides NyaCatch-0.28.0-third-party-sources.zip alongside executable downloads at https://github.com/kuroii07/NyaCatch/releases/tag/v0.28.0 . Its source manifest records repository refs, source URLs and SHA256 values. NyaCatch application source is available from that tag, with build instructions in docs/nyacatch/development.md.
 
 GPL components are separate executable programs. Their GPL terms and source distribution requirements remain applicable; no additional license restriction is imposed on those components. Configuration and upstream source/build records accompany the source asset.
 

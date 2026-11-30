@@ -36,6 +36,8 @@ import { useBrowserActions } from "@/hooks/use-browser-actions";
 import { useFavorites } from "@/hooks/use-favorites";
 import { usePlatform } from "@/hooks/use-platform";
 import { PanelRightOpen } from "lucide-react";
+import { BrowserAudioControl } from "./browser-audio-control";
+import { groupCapturedSources } from "../source-model";
 
 interface Props {
   page: boolean;
@@ -59,7 +61,11 @@ export function ToolBar({
   const appStore = useAppStore(useShallow(appStoreSelector));
   const { setAppStore } = useAppStore(useShallow(setAppStoreSelector));
   const { t } = useTranslation();
-  const resourceCount = useBrowserStore((state) => state.sources.length);
+  const captured = useBrowserStore((state) => state.sources);
+  const resourceCount = useMemo(
+    () => groupCapturedSources(captured).groups.length,
+    [captured],
+  );
 
   const [address, setAddress] = useState(store.url);
   useEffect(() => setAddress(store.url), [store.url]);
@@ -193,6 +199,7 @@ export function ToolBar({
         {t("visit")}
       </button>
       <div className="se-tools">
+        <BrowserAudioControl />
         {!atHome && (
           <button
             type="button"
@@ -203,6 +210,10 @@ export function ToolBar({
             aria-label={t("seCaptured")}
             aria-expanded={captureOpen}
             aria-controls="source-capture-drawer"
+            title={t("seResourceBadge", {
+              groups: resourceCount,
+              requests: captured.length,
+            })}
             onClick={onCaptureToggle}
           >
             <PanelRightOpen size={16} aria-hidden="true" />

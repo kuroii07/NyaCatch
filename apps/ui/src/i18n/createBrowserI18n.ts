@@ -1,5 +1,11 @@
 import { settingsMaintenanceMessages } from "./settings-maintenance";
 import { mediaParseMessages } from "./media-parse";
+import { sourceExperienceMessages } from "./source-experience";
+import { captureIdentityMessages } from "./capture-identity";
+import { captureStreamMessages } from "./capture-streams";
+import { captureRefreshMessages } from "./capture-refresh";
+import { exportPresetMessages } from "./export-presets";
+import { mediaHandoffMessages } from "./media-handoff";
 import { releaseMessages } from "./release";
 import { converterOptionsTranslations } from "./converter-options";
 import { trimMessages } from "./trim";
@@ -95,6 +101,12 @@ const buildTranslationBundle = (
   Object.assign(translation, sourceHomeMessages[language]);
   Object.assign(translation, collectionMessages[language]);
   Object.assign(translation, mediaParseMessages[language]);
+  Object.assign(translation, sourceExperienceMessages[language]);
+  Object.assign(translation, captureIdentityMessages[language]);
+  Object.assign(translation, captureStreamMessages[language]);
+  Object.assign(translation, captureRefreshMessages[language]);
+  Object.assign(translation, exportPresetMessages[language]);
+  Object.assign(translation, mediaHandoffMessages[language]);
   Object.assign(
     translation,
     Object.fromEntries(

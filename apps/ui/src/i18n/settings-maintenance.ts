@@ -133,11 +133,11 @@ const rows = {
     "저장 다시 시도",
   ],
   smUpdatesHint: [
-    "开发内测阶段采用本机开发交付：验收后备份、替换并重新打开。正式版计划接入喵拾自己的 GitHub Releases 自动更新，当前尚未启用。",
-    "開發測試階段採用本機交付：驗收後備份、替換並重新開啟。正式版計畫接入喵拾自己的 GitHub Releases 自動更新，目前尚未啟用。",
-    "Development builds are delivered locally after validation, with backup and restart. Automatic updates from NyaCatch GitHub Releases are planned for the stable release and are not enabled yet.",
-    "開発版は検証後にローカルでバックアップ・更新・再起動します。正式版ではNyaCatchのGitHub Releasesによる自動更新を予定していますが、現在は未有効です。",
-    "개발 빌드는 검증 후 로컬에서 백업, 교체, 재시작합니다. 정식 버전의 NyaCatch GitHub Releases 자동 업데이트는 아직 활성화되지 않았습니다.",
+    "开发内测版在验收后通过本机交付更新，并保留备份。正式安装版已接入喵拾 GitHub Releases，免安装版请下载新版并保留 data 文件夹。",
+    "開發測試版在驗收後透過本機交付更新，並保留備份。正式安裝版已接入喵拾 GitHub Releases，免安裝版請下載新版並保留 data 資料夾。",
+    "Development builds use validated local delivery with backups. Stable installed builds use NyaCatch GitHub Releases; ZIP builds keep the data folder when updating manually.",
+    "開発版は検証後にバックアップ付きでローカル更新します。正式インストール版はNyaCatchのGitHub Releasesを使用します。ZIP版は更新時にdataフォルダーを保持してください。",
+    "개발 빌드는 검증과 백업 후 로컬로 업데이트됩니다. 정식 설치 버전은 NyaCatch GitHub Releases를 사용하며 ZIP 버전은 수동 업데이트 시 data 폴더를 유지하세요.",
   ],
   smReleases: [
     "发布说明 / 下载",

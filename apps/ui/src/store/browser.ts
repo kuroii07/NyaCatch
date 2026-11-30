@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
-import { DownloadType } from "@mediago/shared-common";
+import {
+  DownloadType,
+  type CapturedPageSnapshot,
+} from "@mediago/shared-common";
 import { subscribeWithSelector } from "zustand/middleware";
 
 export enum PageMode {
@@ -22,6 +25,7 @@ export interface SourceData {
   name: string;
   type: DownloadType;
   headers?: string;
+  captureGeneration?: number;
 }
 
 const initialState: BrowserStore = {
@@ -41,16 +45,59 @@ type Actions = {
   deleteSource: (url: string) => void;
   setSources: (sources: SourceData[]) => void;
   clearSources: () => void;
+  captureGeneration: number;
+  capturePending: boolean;
+  captureEditRevision: number;
+  beginCapture: (snapshot: CapturedPageSnapshot) => void;
+  restoreCapture: (
+    snapshot: CapturedPageSnapshot,
+    editRevision?: number,
+  ) => boolean;
 };
 
 export const useBrowserStore = create<BrowserStore & Actions>()(
   immer(
     subscribeWithSelector((set) => ({
       ...initialState,
+      captureGeneration: 0,
+      capturePending: false,
+      captureEditRevision: 0,
+      beginCapture: (snapshot) =>
+        set((state) => {
+          if (snapshot.generation <= state.captureGeneration) return;
+          state.captureGeneration = snapshot.generation;
+          state.capturePending = false;
+          state.sources = [];
+        }),
+      restoreCapture: (snapshot, editRevision) => {
+        let restored = false;
+        set((state) => {
+          if (
+            snapshot.generation < state.captureGeneration ||
+            state.capturePending ||
+            (editRevision !== undefined &&
+              editRevision !== state.captureEditRevision)
+          )
+            return;
+          const current =
+            snapshot.generation === state.captureGeneration
+              ? state.sources
+              : [];
+          const merged = new Map(
+            [...snapshot.sources, ...current].map((item) => [item.url, item]),
+          );
+          state.captureGeneration = snapshot.generation;
+          state.sources = Array.from(merged.values(), (item, index) =>
+            Object.assign({}, item, { id: index + 1 }),
+          );
+          restored = true;
+        });
+        return restored;
+      },
       setBrowserStore: (values) =>
         set((state) => {
           Object.keys(values).forEach((key) => {
-            if (values[key] != null) {
+            if (values[key] !== null && values[key] !== undefined) {
               state[key] = values[key] as never;
             }
           });
@@ -61,11 +108,18 @@ export const useBrowserStore = create<BrowserStore & Actions>()(
           state.mode = PageMode.Browser;
           state.status = BrowserStatus.Loading;
           state.sources = [];
+          state.capturePending = true;
           state.errMsg = "";
           state.errCode = 0;
         }),
       addSource: (source) =>
         set((state) => {
+          if (
+            state.capturePending ||
+            (source.captureGeneration !== undefined &&
+              source.captureGeneration !== state.captureGeneration)
+          )
+            return;
           if (!state.sources.some((s: SourceData) => s.url === source.url)) {
             state.sources.push({
               ...source,
@@ -75,6 +129,7 @@ export const useBrowserStore = create<BrowserStore & Actions>()(
         }),
       deleteSource: (url) =>
         set((state) => {
+          state.captureEditRevision++;
           state.sources = state.sources.filter(
             (item: SourceData) => item.url !== url,
           );
@@ -85,6 +140,7 @@ export const useBrowserStore = create<BrowserStore & Actions>()(
         }),
       clearSources: () =>
         set((state) => {
+          state.captureEditRevision++;
           state.sources = [];
         }),
     })),
@@ -132,5 +188,7 @@ export const setBrowserSelector = (state: BrowserStore & Actions) => {
     deleteSource: state.deleteSource,
     setSources: state.setSources,
     clearSources: state.clearSources,
+    beginCapture: state.beginCapture,
+    restoreCapture: state.restoreCapture,
   };
 };

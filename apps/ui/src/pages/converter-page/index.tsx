@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
+import { ExportPresets } from "@/components/export-presets";
+import { MediaHandoffMenu } from "@/components/media-handoff-menu";
+import {
+  applyConverterExportRecipe,
+  converterExportRecipe,
+  ExportPresetError,
+} from "@/lib/export-presets";
 import { Tooltip } from "@/components/tooltip";
 import {
   AudioLines,
@@ -579,6 +586,12 @@ export default function ConverterPage() {
                 </Tooltip>
               )}
               {item.status === "done" && item.outputPath && (
+                <MediaHandoffMenu
+                  paths={[item.outputPath]}
+                  testId={`converter-handoff-${item.id}`}
+                />
+              )}
+              {item.status === "done" && item.outputPath && (
                 <Tooltip title={t("cOpenFolder")}>
                   <button
                     aria-label={t("cOpenFolder")}
@@ -933,6 +946,31 @@ export default function ConverterPage() {
               className="cvt-settings-scroll"
               data-testid="converter-settings-scroll"
             >
+              <ExportPresets
+                kind={mode}
+                disabled={busy || uncertain || storageError}
+                getCurrent={() =>
+                  converterExportRecipe(
+                    useConverterWorkspace.getState().workspace,
+                  )
+                }
+                onApply={(preset) => {
+                  const state = useConverterWorkspace.getState();
+                  const next = applyConverterExportRecipe(
+                    state.workspace,
+                    preset,
+                    inspectedFiles,
+                    busy ||
+                      submitting.current ||
+                      state.submitting ||
+                      state.storageError,
+                    checkingFiles,
+                  );
+                  if (state.workspace.mode !== mode)
+                    throw new ExportPresetError("epKind");
+                  return save(() => next);
+                }}
+              />
               <div className="cvt-settings-heading">
                 <div>
                   <h2>{t("cSettings")}</h2>

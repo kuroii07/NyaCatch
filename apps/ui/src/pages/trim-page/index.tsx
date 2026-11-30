@@ -21,6 +21,7 @@ import { getConversions } from "@/api/conversion";
 import { useConversions } from "@/hooks/use-conversions";
 import { usePlatform } from "@/hooks/use-platform";
 import { NcProgress } from "@/components/nc-progress";
+import { MediaHandoffMenu } from "@/components/media-handoff-menu";
 import {
   MediaSourceEmpty,
   SourceRemoveButton,
@@ -805,6 +806,14 @@ export default function TrimPage() {
         }
         extra={
           <div className="trim-history-tools">
+            <MediaHandoffMenu
+              compact={false}
+              paths={mergeSelection.map((id) => {
+                const row = data?.list.find((entry) => entry.id === id);
+                return row?.status === "done" ? row.outputPath || "" : "";
+              })}
+              testId="trim-history-handoff"
+            />
             <button
               type="button"
               className="wb-secondary"
@@ -981,6 +990,14 @@ export default function TrimPage() {
                   {row.status === "converting" && ` ${row.progress || 0}%`}
                 </span>
                 <div className="cvt-row-actions">
+                  <MediaHandoffMenu
+                    paths={
+                      row.status === "done" && row.outputPath
+                        ? [row.outputPath]
+                        : []
+                    }
+                    testId={`trim-handoff-${row.id}`}
+                  />
                   {row.status === "converting" ? (
                     <button
                       type="button"

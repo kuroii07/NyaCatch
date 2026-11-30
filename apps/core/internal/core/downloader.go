@@ -122,6 +122,12 @@ func (d *DownloaderSvc) buildArgs(p DownloadParams, s schema.Schema) []string {
 	if p.Type == TypeYoutubeSingle {
 		out = append(out, "--no-playlist")
 	}
+	if p.Type == TypeM3U8 {
+		// Master playlists may carry separate video and audio. Use the bundled
+		// FFmpeg explicitly and mux those tracks into the expected final file.
+		binary := d.binMap[TypeM3U8]
+		out = append(out, "--ffmpeg-binary-path", filepath.Join(filepath.Dir(binary), FFmpegBinaryName+filepath.Ext(binary)), "--mux-after-done", "format=mp4")
+	}
 	return out
 }
 
