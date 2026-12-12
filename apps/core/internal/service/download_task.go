@@ -179,34 +179,7 @@ func (s *DownloadTaskService) GetDownloadTasks(current, pageSize int, filter, lo
 
 	list := make([]*DownloadTaskWithFile, 0, len(result.Items))
 	for _, item := range result.Items {
-		taskWithFile := &DownloadTaskWithFile{
-			Video:  item,
-			Exists: false,
-		}
-		if item.Status == "success" && localPath != "" {
-			searchDir := localPath
-			if item.Folder != nil && *item.Folder != "" {
-				searchDir = filepath.Join(localPath, *item.Folder)
-			}
-			exists, file := CheckFileExists(item.Name, searchDir)
-			if item.Type == string(core.TypeM3U8) {
-				// N_m3u8DL-RE names the merged result <save-name>.MUX.mp4.
-				if muxed, output := CheckFileExists(item.Name+".MUX.mp4", searchDir); muxed {
-					exists, file = muxed, output
-				}
-			}
-			taskWithFile.Exists = exists
-			taskWithFile.File = file
-		}
-		if item.Status == "success" && item.Options != nil && item.OutputPath != nil {
-			actual, err := core.ValidateMediaOutput(item.Options.SaveDir, *item.OutputPath)
-			taskWithFile.Exists = err == nil
-			if err == nil {
-				taskWithFile.File = actual
-			} else {
-				taskWithFile.File = ""
-			}
-		}
+		taskWithFile := ResolveDownloadFile(item, localPath)
 		list = append(list, taskWithFile)
 	}
 
@@ -360,4 +333,37 @@ func joinLines(lines []string) string {
 // SaveThumbnail only changes presentation metadata, never download options or state.
 func (s *DownloadTaskService) SaveThumbnail(id int64, source, thumbnail string) error {
 	return s.repo.UpdateThumbnail(id, source, thumbnail)
+}
+
+// ResolveDownloadFile shares legacy and structured output validation with the task center.
+func ResolveDownloadFile(item *db.Video, localPath string) *DownloadTaskWithFile {
+	taskWithFile := &DownloadTaskWithFile{
+		Video:  item,
+		Exists: false,
+	}
+	if item.Status == "success" && localPath != "" {
+		searchDir := localPath
+		if item.Folder != nil && *item.Folder != "" {
+			searchDir = filepath.Join(localPath, *item.Folder)
+		}
+		exists, file := CheckFileExists(item.Name, searchDir)
+		if item.Type == string(core.TypeM3U8) {
+			// N_m3u8DL-RE names the merged result <save-name>.MUX.mp4.
+			if muxed, output := CheckFileExists(item.Name+".MUX.mp4", searchDir); muxed {
+				exists, file = muxed, output
+			}
+		}
+		taskWithFile.Exists = exists
+		taskWithFile.File = file
+	}
+	if item.Status == "success" && item.Options != nil && item.OutputPath != nil {
+		actual, err := core.ValidateMediaOutput(item.Options.SaveDir, *item.OutputPath)
+		taskWithFile.Exists = err == nil
+		if err == nil {
+			taskWithFile.File = actual
+		} else {
+			taskWithFile.File = ""
+		}
+	}
+	return taskWithFile
 }

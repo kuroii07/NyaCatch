@@ -48,6 +48,7 @@ import { Locale } from "antd/es/locale";
 
 const AppLayout = lazy(() => import("./layout/app-layout"));
 const HomePage = lazy(() => import("./pages/tasks-page"));
+const TaskCenterPage = lazy(() => import("./pages/task-center"));
 const WorkbenchPage = lazy(() => import("./pages/workbench-page"));
 const BatchPage = lazy(() => import("./pages/batch-page"));
 const PlatformsPage = lazy(() => import("./pages/platforms-page"));
@@ -350,6 +351,14 @@ const App: FC = () => {
               element={
                 <Suspense fallback={<Loading />}>
                   <WorkbenchPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="task-center"
+              element={
+                <Suspense fallback={<Loading />}>
+                  <TaskCenterPage />
                 </Suspense>
               }
             />

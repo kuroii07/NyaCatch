@@ -1,3 +1,4 @@
+import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
 import { ExportPresets } from "@/components/export-presets";
@@ -535,11 +536,7 @@ export default function ConverterPage() {
                 .join(" · ")}
             </span>
           )}
-          {item.status === "failed" && item.error && (
-            <span className="cvt-error" title={item.error}>
-              {item.error}
-            </span>
-          )}
+          <LocalFailureGuide row={item} />
           {item.status === "converting" && (
             <NcProgress
               className="cvt-progress"

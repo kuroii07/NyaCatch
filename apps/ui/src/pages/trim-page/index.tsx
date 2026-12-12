@@ -1,3 +1,4 @@
+import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App, Drawer } from "antd";
 import {
@@ -966,7 +967,7 @@ export default function TrimPage() {
                   <span title={row.outputPath || row.path}>
                     {row.outputPath || row.path}
                   </span>
-                  {row.error && <span className="cvt-error">{row.error}</span>}
+                  <LocalFailureGuide row={row} />
                   {row.status === "converting" && (
                     <NcProgress
                       className="cvt-progress"

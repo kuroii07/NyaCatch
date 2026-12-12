@@ -2,6 +2,7 @@ import { App } from "antd";
 import { Fragment, useRef } from "react";
 import { SidebarTooltip as Tooltip } from "@/components/sidebar-tooltip";
 import {
+  ListChecks,
   CheckCircle2,
   Camera,
   Clapperboard,
@@ -47,6 +48,12 @@ export function AppSideBar({ className }: { className?: string }) {
   const setAppearance = useAppearance((state) => state.setAppearance);
   const links = [
     { path: "/", key: "wbNew", icon: Plus, group: "download" },
+    {
+      path: "/task-center",
+      key: "tcTitle",
+      icon: ListChecks,
+      group: "download",
+    },
     { path: "/queue", key: "wbQueue", icon: List, group: "download" },
     {
       path: "/done",

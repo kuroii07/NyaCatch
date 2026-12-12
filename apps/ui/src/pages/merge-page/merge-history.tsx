@@ -1,3 +1,4 @@
+import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { Drawer } from "antd";
 import {
   FolderOpen,
@@ -207,7 +208,7 @@ export default function MergeHistory({
                     })}
                   </span>
                 )}
-                {row.error && <span className="cvt-error">{row.error}</span>}
+                <LocalFailureGuide row={row} />
                 {row.status === "converting" && (
                   <NcProgress
                     className="cvt-progress"

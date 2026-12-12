@@ -48,6 +48,10 @@ func (s *Server) registerRoutes() {
 	}
 
 	// Database persistence routes (only registered when database is available)
+	if s.centerHandler != nil {
+		api.GET("/task-center", s.centerHandler.List)
+		api.GET("/task-center/:source/:id", s.centerHandler.Get)
+	}
 	if s.downloadHandler != nil {
 		downloads := api.Group("/downloads")
 		{

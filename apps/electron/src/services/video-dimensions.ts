@@ -119,6 +119,7 @@ export function parseMediaInspection(text: string) {
       video: dimensions
         ? {
             ...dimensions,
+            ...(videoTrack?.codec_name ? { codec: videoTrack.codec_name } : {}),
             ...(hdr ? { hdr: true } : {}),
             ...(depth > 8 ? { bitDepth: depth } : {}),
             ...(Number.isFinite(videoDuration) &&

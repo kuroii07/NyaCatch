@@ -453,6 +453,7 @@ export interface LocalFileCheck {
   path: string;
   available: boolean;
   video?: {
+    codec?: string;
     width: number;
     height: number;
     hdr?: boolean;

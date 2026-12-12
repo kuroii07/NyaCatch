@@ -39,6 +39,7 @@ type Server struct {
 	downloadHandler   *handler.DownloadHandler
 	favoriteHandler   *handler.FavoriteHandler
 	conversionHandler *handler.ConversionHandler
+	centerHandler     *handler.TaskCenterHandler
 
 	// Download task service (used by queue callbacks to update database state)
 	downloadService *service.DownloadTaskService
@@ -142,6 +143,7 @@ func New(queue *core.TaskQueue, logs *tasklog.Manager, database *db.Database, co
 		srv.favoriteHandler = handler.NewFavoriteHandler(favoriteSvc)
 		srv.conversionHandler = handler.NewConversionHandler(conversionSvc)
 		srv.downloadService = downloadSvc
+		srv.centerHandler = handler.NewTaskCenterHandler(database, confStore)
 
 		// Video player service (requires video root directory)
 		if opt.VideoRoot != "" {

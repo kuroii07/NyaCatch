@@ -34,3 +34,15 @@
   font-size: var(--nc-fs-caption);
   color: var(--wb-muted);
 }
+
+.local-failure-detail {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  max-height: 180px;
+  overflow: auto;
+}
+.local-failure-guide details {
+  font-size: var(--nc-fs-caption);
+  overflow-wrap: anywhere;
+}

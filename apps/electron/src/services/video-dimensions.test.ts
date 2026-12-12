@@ -189,3 +189,29 @@ test("audio metadata follows the first track and exposes only a supported direct
     undefined,
   );
 });
+
+test("result inspection reports the first real video codec, excluding cover art", () => {
+  const result = parseMediaInspection(
+    JSON.stringify({
+      streams: [
+        {
+          codec_type: "video",
+          codec_name: "mjpeg",
+          width: 100,
+          height: 100,
+          disposition: { attached_pic: 1 },
+        },
+        { codec_type: "video", codec_name: "hevc", width: 640, height: 360 },
+        {
+          codec_type: "audio",
+          codec_name: "aac",
+          sample_rate: "48000",
+          channels: 2,
+        },
+      ],
+    }),
+  );
+  assert.equal(result.video?.codec, "hevc");
+  assert.equal(result.audio?.codec, "aac");
+  assert.deepEqual([result.video?.width, result.video?.height], [640, 360]);
+});

@@ -72,7 +72,14 @@ func (c *Converter) release(id int64) {
 }
 
 func (c *Converter) run(ctx context.Context, id int64, inputPath, outputFormat, quality string, onProgress ProgressCallback, options ...*core.ConversionOptions) (outputPath string, err error) {
-	defer c.release(id)
+	defer func() {
+		// Probe/validation stages can return a generic process error on cancellation.
+		// Check before release, which also cancels the context for ordinary cleanup.
+		if err != nil && ctx.Err() == context.Canceled && !strings.Contains(err.Error(), "cancelled") && !strings.Contains(err.Error(), "canceled") {
+			err = fmt.Errorf("conversion cancelled: %w", err)
+		}
+		c.release(id)
+	}()
 	if len(options) > 1 {
 		return "", fmt.Errorf("only one conversion option set is supported")
 	}
@@ -199,7 +206,7 @@ func (c *Converter) executeInDirectory(ctx context.Context, args []string, durat
 	}
 
 	// Always drain stderr, including images and files with no known duration.
-	var lastLine string
+	var diagnostic string
 	{
 		scanner := bufio.NewScanner(stderr)
 		scanner.Buffer(make([]byte, 4096), 1024*1024)
@@ -207,8 +214,8 @@ func (c *Converter) executeInDirectory(ctx context.Context, args []string, durat
 		timeRegex := regexp.MustCompile(`time=(\d+):(\d+):(\d+)\.(\d+)`)
 		for scanner.Scan() {
 			line := scanner.Text()
-			if strings.TrimSpace(line) != "" {
-				lastLine = line
+			if !strings.Contains(line, "time=") {
+				diagnostic = appendConversionDiagnostic(diagnostic, line)
 			}
 			if matches := timeRegex.FindStringSubmatch(line); matches != nil && duration > 0 && onProgress != nil {
 				h, _ := strconv.Atoi(matches[1])
@@ -231,12 +238,26 @@ func (c *Converter) executeInDirectory(ctx context.Context, args []string, durat
 		if ctx.Err() == context.Canceled {
 			return fmt.Errorf("conversion cancelled")
 		}
-		return fmt.Errorf("ffmpeg failed: %s", strings.TrimSpace(lastLine))
+		return fmt.Errorf("ffmpeg failed: %s", diagnostic)
 	}
 	if ctx.Err() != nil {
 		return fmt.Errorf("conversion cancelled")
 	}
 	return nil
+}
+
+// The final line is often only "Conversion failed!"; keep the bounded context
+// that explains disk, permissions or encoder errors for the recovery guide.
+func appendConversionDiagnostic(tail, line string) string {
+	line = strings.TrimSpace(line)
+	if line == "" {
+		return tail
+	}
+	tail = strings.TrimSpace(tail + "\n" + line)
+	if len(tail) > 8192 {
+		tail = strings.ToValidUTF8(tail[len(tail)-8192:], "�")
+	}
+	return tail
 }
 
 func (c *Converter) validateOutput(ctx context.Context, file, format string) error {

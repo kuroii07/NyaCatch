@@ -4,8 +4,8 @@
   <p>下载素材，整理资源，处理音视频。</p>
   <p>基于 MediaGo 的 Windows 桌面工具，集成链接下载、网页素材提取与本地媒体处理。</p>
   <p>
-    <img src="https://img.shields.io/badge/source-0.28.0-F2CA46?labelColor=242A36" alt="源码 0.28.0" />
-    <img src="https://img.shields.io/badge/release-0.28.0-242A36" alt="公开正式版 0.28.0" />
+    <img src="https://img.shields.io/badge/source-0.29.0-F2CA46?labelColor=242A36" alt="源码 0.29.0" />
+    <img src="https://img.shields.io/badge/release-0.29.0-242A36" alt="公开正式版 0.29.0" />
     <img src="https://img.shields.io/badge/platform-Windows_11-242A36" alt="已在 Windows 11 验证" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/source_license-MIT-242A36" alt="源码 MIT 许可证" /></a>
   </p>
@@ -20,18 +20,18 @@
 
 ## 下载与安装
 
-**当前正式版为 `0.28.0`，提供 Windows x64 安装版和免安装版。**
+**当前正式版为 `0.29.0`，提供 Windows x64 安装版和免安装版。**
 
-本版新增导出预设管理与“继续处理”，优化素材网页声音控制、失败引导、封面与帖子辨认、主清单/子流分组及当前页资源重新获取，并改进部分网站链接解析。
+本版新增统一任务中心、结果详情与本地处理失败引导：集中筛选和操作下载/处理记录，查看输入与输出信息，失败后可按原参数重试或带回工具调整。
 
-- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.28.0/NyaCatch-0.28.0-windows-x64-setup.exe)：推荐日常使用，支持检查本仓库更新，安装前需确认。
-- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.28.0/NyaCatch-0.28.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
-- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.28.0)：包含 SHA256、第三方源码资料及已知限制。
+- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.29.0/NyaCatch-0.29.0-windows-x64-setup.exe)：推荐日常使用，支持检查本仓库更新，安装前需确认。
+- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.29.0/NyaCatch-0.29.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
+- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.29.0)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.28.0-windows-x64-setup.exe`，208,428,068 字节（约 198.8 MiB）。SHA256：
+安装器：`NyaCatch-0.29.0-windows-x64-setup.exe`，209,327,382 字节（约 199.6 MiB）。SHA256：
 
 ```text
-ce2358b5767a1dfe012bd0efa92fe5462e9287bca68799e97c947b7002fc61ed
+d8979ef7adae5525090d5322ca1944803178bd7cc317d0ec93bbf27a8ac2ba76
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -46,7 +46,8 @@ ce2358b5767a1dfe012bd0efa92fe5462e9287bca68799e97c947b7002fc61ed
 - **批量解析**：最多 20 条不同链接，逐项重试和选择资源，确认后再加入队列或开始下载。
 - **合集与选集**：支持已适配的 B 站 BV 多分 P、UP 主公开合集与 YouTube 公开播放列表，按集选择并分别创建任务。
 - **网页素材提取**：内置浏览器、常用国内外网站入口与手动收藏；捕获资源通过默认收起的抽屉展示。
-- **任务管理**：查看进度、筛选、多选、停止及重试；下载结果可继续发送到本地处理功能。
+- **统一任务中心**：集中筛选下载与本地处理记录，支持多选、开始/停止、原参数重试及仅删除记录；结果可继续发送到本地工具。
+- **结果详情与失败引导**：查看原素材、记录参数、输出和当前媒体信息，按完整路径查相关任务；本地处理失败给出保守原因与调整入口。
 
 解析规则收录不代表每个网站都经过实测，也不保证平台任意内容都能下载。登录、地区、版权及平台访问限制仍然适用；部分公开帖子适配仍在实验阶段。详情见 [功能范围](docs/nyacatch/support.md)。
 
@@ -61,7 +62,7 @@ ce2358b5767a1dfe012bd0efa92fe5462e9287bca68799e97c947b7002fc61ed
 - **兼容预览**：原生播放器无法读取本地素材时，显式生成低清副本，支持进度、取消、缓存复用和清理；定位与导出仍使用原文件。
 - **视频封装**：MP4/MKV/MOV/TS 无损换封装，以及视频、可选音频和字幕合并。音视频直接复制，兼容检查后另存；MKV 支持 SRT/ASS 软字幕，MP4/MOV 的新增 SRT 需明确允许转换。
 
-本地处理默认保留原文件，同名输出自动另存。不同功能的处理记录分别展示，草稿和不确定提交状态可以恢复。格式兼容性取决于内部编码，封装不会提高画质。
+本地处理默认保留原文件，同名输出自动另存。任务中心集中展示记录，各功能页也保留原历史，草稿和不确定提交状态可以恢复。格式兼容性取决于内部编码，封装不会提高画质。
 
 ### 预设与继续处理
 
@@ -75,9 +76,11 @@ ce2358b5767a1dfe012bd0efa92fe5462e9287bca68799e97c947b7002fc61ed
 
 ## 界面预览
 
-以下为 `0.23.0-beta.1` 隔离环境实机截图，未使用个人任务或下载数据。
+以下为 `0.29.0` 隔离环境实机截图，任务中心使用标明的未开始演示任务，未使用个人任务或下载数据。
 
 ![链接下载工作台](docs/screenshots/workbench.png)
+
+![统一任务中心（演示任务未开始）](docs/screenshots/task-center.png)
 
 <details>
   <summary>查看视频封装与视频压制</summary>
@@ -89,6 +92,8 @@ ce2358b5767a1dfe012bd0efa92fe5462e9287bca68799e97c947b7002fc61ed
 </details>
 
 ## 版本更新
+
+- **0.29.0 正式版**：新增统一任务中心、结果详情和本地失败引导，支持混合筛选、Windows多选、批量启停/重试及仅删除记录，输出元数据和相关路径可集中查看。[更新与升级说明](docs/nyacatch/0.29.0.md)
 
 - **0.28.0 正式版**：新增导出预设管理、JSON 导入导出与下载/处理结果“继续处理”；素材捕获提供来源辨认、主/子流分组、当前页重新获取和网页刷新同步，并优化 X、抖音分享长链及 Vimeo 普通页解析。[更新与升级说明](docs/nyacatch/0.28.0.md)
 

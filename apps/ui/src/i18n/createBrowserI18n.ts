@@ -1,3 +1,4 @@
+import { taskCenterMessages } from "./task-center";
 import { settingsMaintenanceMessages } from "./settings-maintenance";
 import { mediaParseMessages } from "./media-parse";
 import { sourceExperienceMessages } from "./source-experience";
@@ -75,6 +76,7 @@ const buildTranslationBundle = (
     ko: koUi,
   };
   Object.assign(translation, ui[language]);
+  Object.assign(translation, taskCenterMessages[language]);
   Object.assign(translation, playbackTranslations[language]);
   Object.assign(translation, multiResourceTranslations[language]);
   Object.assign(translation, platformTranslations[language]);

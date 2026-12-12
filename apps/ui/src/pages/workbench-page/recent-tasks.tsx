@@ -31,8 +31,8 @@ export function RecentTasks() {
     >
       <div className="wb-section-title">
         <h2 id="recent-title">{t("wbRecent")}</h2>
-        <Link to="/queue">
-          {t("wbViewQueue")}
+        <Link to="/task-center">
+          {t("tcTitle")}
           <ArrowUpRight size={15} />
         </Link>
       </div>
