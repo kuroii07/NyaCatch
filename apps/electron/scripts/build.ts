@@ -176,11 +176,12 @@ function getReleaseConfig(): Configuration {
       oneClick: false,
       allowElevation: true,
       allowToChangeInstallationDirectory: true,
-      // Reinstallation must restore the shortcut omitted by the original 0.30.0 installer.
+      // The custom finish page creates interactive shortcuts after confirmation.
+      include: "./scripts/installer.nsh",
       createDesktopShortcut: "always",
       createStartMenuShortcut: true,
       shortcutName: "喵拾",
-      runAfterFinish: false,
+      runAfterFinish: true,
       deleteAppDataOnUninstall: false,
     },
   };

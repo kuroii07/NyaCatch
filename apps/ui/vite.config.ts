@@ -3,6 +3,7 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
+import { APP_PREVIEW_TITLE } from "@mediago/shared-common";
 
 const projectRoot = path.resolve(__dirname, "../..");
 const appRoot = path.resolve(projectRoot, "apps/electron/app");
@@ -22,7 +23,20 @@ export default defineConfig({
     "import.meta.env.APP_VERSION": JSON.stringify(pkg.version),
     "import.meta.env.APP_TARGET": JSON.stringify(process.env.APP_TARGET),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "nyacatch-window-title",
+      // The document title overrides BrowserWindow's title after navigation.
+      transformIndexHtml(html) {
+        return html.replace(
+          /<title>.*?<\/title>/,
+          `<title>${APP_PREVIEW_TITLE}</title>`,
+        );
+      },
+    },
+  ],
   envDir: projectRoot,
   envPrefix: "APP",
   build: {
