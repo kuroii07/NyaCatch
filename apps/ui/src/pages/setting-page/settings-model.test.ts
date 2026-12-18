@@ -39,11 +39,17 @@ test("memory drafts retain secrets without storage and reset to current", () => 
   );
   workspace.getState().reset("remote", { apiKey: "" });
   assert.equal(workspace.getState().drafts.remote?.values.apiKey, "");
-  assert.deepEqual(snapshot("proxy", { proxy: "x", apiKey: "secret" }), {
-    proxy: "x",
-    useProxy: undefined,
-    downloadProxySwitch: undefined,
-  });
+  assert.deepEqual(
+    snapshot("proxy", {
+      proxy: "x",
+      apiKey: "secret",
+      downloadProxySwitch: true,
+    }),
+    {
+      proxy: "x",
+      useProxy: undefined,
+    },
+  );
 });
 test("lost save response is confirmed by read; failed target survives for explicit retry", async () => {
   const target = { proxy: "http://new" };
@@ -154,4 +160,23 @@ test("an externally confirmed draft clears the conflict warning", () => {
   );
   assert.equal(result.conflict, false);
   assert.deepEqual(changes(result.base, result.values), {});
+});
+
+test("legacy download preference never enters proxy edits, rebases or writes", () => {
+  const base = snapshot("proxy", {
+    proxy: "http://localhost:8080",
+    useProxy: true,
+    downloadProxySwitch: true,
+  });
+  const refreshed = snapshot("proxy", { ...base, downloadProxySwitch: false });
+  assert.deepEqual(refreshed, base);
+  const next = reconcile(
+    { base, values: { proxy: "", useProxy: false }, conflict: false },
+    refreshed,
+  );
+  assert.equal(next.conflict, false);
+  assert.deepEqual(changes(next.base, next.values), {
+    proxy: "",
+    useProxy: false,
+  });
 });

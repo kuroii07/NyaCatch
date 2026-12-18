@@ -413,7 +413,24 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
   const [pending, setPending] = useState<string[]>([]);
   const pageStatus = useBrowserStore((state) => state.status);
   const [recapturing, setRecapturing] = useState(false);
-  const recaptureLock = useRef(false);
+  const [feedback, setFeedback] = useState<
+    { restored: number } | "failed" | null
+  >(null);
+  const generation = useBrowserStore((state) => state.captureGeneration);
+  const editRevision = useBrowserStore((state) => state.captureEditRevision);
+  const activeRead = useRef<symbol | null>(null);
+  useEffect(() => {
+    setFeedback(null);
+    setRecapturing(false);
+    return () => {
+      activeRead.current = null;
+    };
+  }, [generation, editRevision, pageStatus]);
+  useEffect(() => {
+    if (!feedback || feedback === "failed") return;
+    const timer = window.setTimeout(() => setFeedback(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
   const inFlight = useRef(new Set<string>());
   const { contexts, refresh, reading, failed } = useSourceContexts(sources);
   const filtered = useMemo(
@@ -429,26 +446,43 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
   };
   const recapture = useMemoizedFn(async () => {
     if (
-      recaptureLock.current ||
+      activeRead.current ||
       pending.length ||
       pageStatus !== BrowserStatus.Loaded
     )
       return;
-    recaptureLock.current = true;
+    const token = Symbol();
+    activeRead.current = token;
+    setFeedback(null);
     setRecapturing(true);
+    const isCurrent = () => {
+      const state = useBrowserStore.getState();
+      return (
+        activeRead.current === token &&
+        state.status === BrowserStatus.Loaded &&
+        state.captureGeneration === generation &&
+        state.captureEditRevision === editRevision
+      );
+    };
     try {
-      const editRevision = useBrowserStore.getState().captureEditRevision;
       const snapshot = await browser.captureSources();
+      if (!isCurrent() || snapshot.generation !== generation) return;
+      // Live detections may arrive during IPC. Count only URLs added by this restore.
+      const before = useBrowserStore.getState().sources.length;
       if (restoreCapture(snapshot, editRevision)) {
         resetFilters();
         setConfirmClear(false);
-        message.success(t("seRecaptured", { count: snapshot.sources.length }));
+        setFeedback({
+          restored: useBrowserStore.getState().sources.length - before,
+        });
       }
     } catch {
-      message.error(t("seRecaptureFailed"));
+      if (isCurrent()) setFeedback("failed");
     } finally {
-      recaptureLock.current = false;
-      setRecapturing(false);
+      if (activeRead.current === token) {
+        activeRead.current = null;
+        setRecapturing(false);
+      }
     }
   });
   const handleEdit = useMemoizedFn((items: SourceData[]) => {
@@ -490,11 +524,25 @@ export function BrowserViewPanel({ onClose }: { onClose: () => void }) {
       <header className="se-capture-heading">
         <h2>
           {t("seCaptured")}{" "}
-          <small data-testid="source-count" aria-live="polite">
-            {t("seResourceSummary", {
-              groups: allGroups.groups.length,
-              requests: sources.length,
-            })}
+          <small data-testid="source-count" role="status" aria-atomic="true">
+            {feedback ? (
+              <span
+                className="se-refresh-result"
+                data-testid="source-refresh-result"
+                data-error={feedback === "failed"}
+              >
+                {feedback === "failed"
+                  ? t("seRecaptureFailed")
+                  : feedback.restored
+                    ? t("seRecaptured", { count: feedback.restored })
+                    : t(sources.length ? "seUpToDate" : "seNoCapturedRequests")}
+              </span>
+            ) : (
+              t("seResourceSummary", {
+                groups: allGroups.groups.length,
+                requests: sources.length,
+              })
+            )}
           </small>
         </h2>
         <div className="se-capture-heading-actions">

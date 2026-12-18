@@ -232,14 +232,6 @@ export function compressionTargetBitrate(
     audioKbps * 1000;
   return rate >= 64000 && rate <= 500000000 ? rate : undefined;
 }
-export function byteSize(value: number | undefined) {
-  if (value === undefined || !Number.isFinite(value) || value < 0) return "—";
-  return value >= 1024 * 1024
-    ? `${(value / 1024 / 1024).toFixed(2)} MiB`
-    : value >= 1024
-      ? `${(value / 1024).toFixed(1)} KiB`
-      : `${value} B`;
-}
 export function compressionSizeResult(row: Conversion, outputSize?: number) {
   const options = row.options?.compress;
   if (!options || outputSize === undefined) return;

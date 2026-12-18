@@ -33,7 +33,7 @@ const initialState: DownloadStore = {
 type Actions = {
   resetEvent: (id: number) => void;
   clearCount: () => void;
-  increase: () => void;
+  increase: (amount?: number) => void;
   setEvents: (events: DownloadEvent[]) => void;
 };
 
@@ -42,16 +42,16 @@ export const useDownloadStore = create<DownloadStore & Actions>()(
     ...initialState,
     resetEvent: (id) =>
       set((state) => {
-        state.eventsMap.delete(String(id));
+        if (!state.eventsMap.delete(String(id))) return;
         state.events = state.events.filter((item) => item.id !== id);
       }),
     clearCount: () =>
       set((state) => {
         state.count = 0;
       }),
-    increase: () =>
+    increase: (amount = 1) =>
       set((state) => {
-        state.count += 1;
+        state.count += amount;
       }),
     setEvents: (events: DownloadEvent[]) =>
       set((state) => {

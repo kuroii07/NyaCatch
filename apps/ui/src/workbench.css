@@ -161,6 +161,51 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
+
+.wb-sidebar nav[data-scroll-up="true"] {
+  --nav-start: transparent;
+}
+.wb-sidebar nav[data-scroll-down="true"] {
+  --nav-end: transparent;
+}
+.wb-sidebar nav[data-scroll-up="true"],
+.wb-sidebar nav[data-scroll-down="true"] {
+  mask-image: linear-gradient(
+    to bottom,
+    var(--nav-start, black),
+    black 12px,
+    black calc(100% - 12px),
+    var(--nav-end, black)
+  );
+}
+@media (max-height: 990px) {
+  .wb-sidebar nav,
+  .wb-sidebar .wb-nav-bottom {
+    gap: 4px;
+  }
+  .wb-sidebar .wb-nav-item {
+    min-height: 44px;
+    padding-block: 6px;
+    border-radius: 13px;
+  }
+  .wb-sidebar .wb-nav-divider {
+    margin-block: 1px;
+  }
+}
+@media (max-height: 890px) {
+  .wb-sidebar nav,
+  .wb-sidebar .wb-nav-bottom {
+    gap: 2px;
+  }
+  .wb-sidebar .wb-nav-item {
+    min-height: 36px;
+    padding-block: 4px;
+    border-radius: 11px;
+  }
+  .wb-sidebar .wb-nav-divider {
+    margin-block: 0;
+  }
+}
 .wb-sidebar nav::-webkit-scrollbar {
   display: none;
   width: 0;
@@ -203,6 +248,11 @@
   transition:
     background-color var(--nc-dur-fast) var(--nc-ease-out),
     color var(--nc-dur-fast) var(--nc-ease-out);
+}
+/* The sidebar label can overlap the first tab in a narrow window. */
+.ant-tooltip.wb-sidebar-tooltip,
+.ant-tooltip.wb-sidebar-tooltip * {
+  pointer-events: none;
 }
 .wb-nav-item svg {
   flex: 0 0 auto;

@@ -1,20 +1,36 @@
+import { readBatchProgress } from "@/lib/conversion-batch";
 import useSWR from "swr";
-import { FolderOpen, History, RefreshCw } from "lucide-react";
+import { FolderOpen, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getConversion } from "@/api/conversion";
 import { usePlatform } from "@/hooks/use-platform";
 import { NcProgress } from "@/components/nc-progress";
 
+type BatchRow = Awaited<ReturnType<typeof getConversion>> | null;
+
+// SWR restarts its timer when this callback changes identity. Parent renders
+// (including unrelated task events) must not postpone a failed batch forever.
+function batchRefreshInterval(rows?: BatchRow[]) {
+  // Schedule the first tick even while the initial request is in flight.
+  // SWR deduplicates that request and rechecks the cache for the next delay.
+  if (
+    !rows ||
+    rows.some(
+      (row) => row?.status === "pending" || row?.status === "converting",
+    )
+  )
+    return 1000;
+  return rows.some((row) => !row) ? 30000 : 0;
+}
+
 export default function TrimBatchProgress({
   ids,
   revision,
-  openHistory,
   action,
   scope = "trim",
 }: {
   ids: number[];
   revision: number;
-  openHistory: () => void;
   action: (callback: () => Promise<unknown>) => Promise<unknown>;
   scope?: "trim" | "merge" | "capture" | "compress" | "mux";
 }) {
@@ -30,38 +46,10 @@ export default function TrimBatchProgress({
           : scope === "merge"
             ? "mgProgress"
             : "trBatchProgress";
-  const historyKey =
-    scope === "mux"
-      ? "mxHistory"
-      : scope === "compress"
-        ? "vpHistory"
-        : scope === "capture"
-          ? "capHistory"
-          : scope === "merge"
-            ? "mgHistory"
-            : "trHistory";
   const { data, error, mutate } = useSWR(
     ids.length ? ["trim-recent-tasks", ids.join(","), revision] : null,
-    () =>
-      Promise.all(
-        ids.map(async (id) => {
-          try {
-            return await getConversion(id);
-          } catch {
-            return null;
-          }
-        }),
-      ),
-    {
-      refreshInterval: (rows) =>
-        // A confirmed creation can start after this view remounts. Keep queued
-        // IDs fresh too, so that transition cannot leave progress stuck at zero.
-        rows?.some((row) =>
-          ["pending", "converting"].includes(row?.status || ""),
-        )
-          ? 1000
-          : 0,
-    },
+    () => readBatchProgress(ids, getConversion),
+    { refreshInterval: ids.length ? batchRefreshInterval : 0 },
   );
   if (!ids.length) return null;
   const done = data?.filter((row) => row?.status === "done").length || 0;
@@ -150,10 +138,6 @@ export default function TrimBatchProgress({
           <FolderOpen size={16} />
         </button>
       )}
-      <button type="button" className="wb-secondary" onClick={openHistory}>
-        <History size={15} />
-        {t(historyKey)}
-      </button>
     </section>
   );
 }

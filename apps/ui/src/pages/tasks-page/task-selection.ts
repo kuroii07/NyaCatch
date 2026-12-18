@@ -1,8 +1,11 @@
 export function canStart(status?: string) {
   return status === "ready" || status === "stopped" || status === "failed";
 }
+export function canStop(status?: string) {
+  return status === "pending" || status === "downloading";
+}
 export function canRemove(status?: string) {
-  return status !== "pending" && status !== "downloading";
+  return canStart(status) || status === "success";
 }
 export function selectTaskIds(
   selected: number[],

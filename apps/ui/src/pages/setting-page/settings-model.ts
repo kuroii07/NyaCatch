@@ -5,7 +5,7 @@ export type Draft = { base: Values; values: Values; conflict: boolean };
 export function snapshot(kind: DraftKind, settings: Values): Values {
   return Object.fromEntries(
     (kind === "proxy"
-      ? ["proxy", "useProxy", "downloadProxySwitch"]
+      ? ["proxy", "useProxy"]
       : ["dockerUrl", "apiKey", "enableDocker"]
     ).map((key) => [key, settings[key as keyof AppStore]]),
   );

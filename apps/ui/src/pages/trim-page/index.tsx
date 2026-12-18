@@ -1,3 +1,5 @@
+import { submitInOrder } from "@/lib/conversion-batch";
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App, Drawer } from "antd";
@@ -25,6 +27,7 @@ import { NcProgress } from "@/components/nc-progress";
 import { MediaHandoffMenu } from "@/components/media-handoff-menu";
 import {
   MediaSourceEmpty,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useTrimWorkspace } from "@/store/trim-workspace";
@@ -304,54 +307,59 @@ export default function TrimPage() {
       let startFailed = false;
       // Persist each acknowledgement before advancing. An uncertain item stays
       // in the locked draft; already acknowledged items can never be resubmitted.
-      for (const segment of snapshot.segments) {
-        const startMs = parseTrimTime(segment.start),
-          endMs = parseTrimTime(segment.end);
-        if (startMs === undefined || endMs === undefined) {
-          message.error(t("trInvalidTime"));
-          return;
-        }
-        let created;
-        try {
-          created = await addConversion({
-            path: snapshot.path,
-            name: segment.name.trim() || filenameForPath(snapshot.path),
-            outputFormat: snapshot.format,
-            quality: snapshot.quality,
-            options: {
-              version: 1,
-              outputDir: snapshot.customDirectory
-                ? snapshot.directory.trim()
-                : undefined,
-              trim: {
-                startMs,
-                endMs,
-                ...(segment.name.trim() ? { name: segment.name.trim() } : {}),
-              },
-            },
-          });
-        } catch {
-          setChecked(false);
-          message.error(t("trUnknown"));
-          return;
-        }
-        if (
-          !save((value) => confirmTrimCreation(value, segment.id, created.id))
-        ) {
-          message.error(t("c11StorageError"));
-          return;
-        }
-        setPage(1);
-        if (startNow) {
-          try {
-            await startConversion(created.id);
-          } catch {
-            startFailed = true;
-          } finally {
-            setProgressRevision((revision) => revision + 1);
+      const completed = await submitInOrder(
+        snapshot.segments,
+        async (segment) => {
+          const startMs = parseTrimTime(segment.start),
+            endMs = parseTrimTime(segment.end);
+          if (startMs === undefined || endMs === undefined) {
+            message.error(t("trInvalidTime"));
+            return false;
           }
-        }
-      }
+          let created;
+          try {
+            created = await addConversion({
+              path: snapshot.path,
+              name: segment.name.trim() || filenameForPath(snapshot.path),
+              outputFormat: snapshot.format,
+              quality: snapshot.quality,
+              options: {
+                version: 1,
+                outputDir: snapshot.customDirectory
+                  ? snapshot.directory.trim()
+                  : undefined,
+                trim: {
+                  startMs,
+                  endMs,
+                  ...(segment.name.trim() ? { name: segment.name.trim() } : {}),
+                },
+              },
+            });
+          } catch {
+            setChecked(false);
+            message.error(t("trUnknown"));
+            return false;
+          }
+          if (
+            !save((value) => confirmTrimCreation(value, segment.id, created.id))
+          ) {
+            message.error(t("c11StorageError"));
+            return false;
+          }
+          setPage(1);
+          if (startNow) {
+            try {
+              await startConversion(created.id);
+            } catch {
+              startFailed = true;
+            } finally {
+              setProgressRevision((revision) => revision + 1);
+            }
+          }
+          return true;
+        },
+      );
+      if (!completed) return;
       if (!save((value) => ({ ...value, locked: false })))
         message.error(t("c11StorageError"));
       setProgressRevision((revision) => revision + 1);
@@ -383,6 +391,7 @@ export default function TrimPage() {
     }
   }
   const pages = Math.max(1, Math.ceil((data?.total || 0) / 50));
+  const sourceHost = useSourceMotion(!!draft.path);
   return (
     <div className="wb-page cvt-page trim-page" data-testid="trim-page">
       <header className="wb-page-heading">
@@ -412,7 +421,6 @@ export default function TrimPage() {
       <TrimBatchProgress
         ids={draft.recentIds}
         revision={progressRevision}
-        openHistory={() => setHistoryOpen(true)}
         action={action}
       />
       {storageError && (
@@ -424,6 +432,7 @@ export default function TrimPage() {
         <div className="cvt-body">
           <div className="cvt-left trim-left">
             <div
+              ref={sourceHost}
               className={`cvt-drop trim-drop${known ? " has-media" : ""}${!draft.path ? " nc-source-empty-host" : ""}`}
               data-testid="trim-dropzone"
               onDragOver={(event) => event.preventDefault()}
@@ -549,13 +558,10 @@ export default function TrimPage() {
           </div>
           <aside className="cvt-settings" aria-label={t("trOutput")}>
             <div className="cvt-settings-scroll">
-              <div className="cvt-settings-heading">
-                <div>
-                  <h2>{t("trOutput")}</h2>
-                  <p>{t("trPrecise")}</p>
-                </div>
-                <Scissors size={18} />
-              </div>
+              <MediaSettingsHeading
+                title={t("trOutput")}
+                hint={t("trPrecise")}
+              />
               {known && (
                 <TrimSegments
                   draft={draft}

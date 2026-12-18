@@ -103,6 +103,21 @@ const rows: Record<string, readonly [string, string, string, string, string]> =
       "同じ設定で開始・再試行",
       "기존 설정으로 시작 / 재시도",
     ],
+    tcClosePreview: [
+      "收起预览",
+      "收起預覽",
+      "Close preview",
+      "プレビューを閉じる",
+      "미리보기 닫기",
+    ],
+    tcPreviewError: [
+      "此输出文件无法直接预览。",
+      "此輸出檔案無法直接預覽。",
+      "Cannot preview this output directly.",
+      "この出力は直接プレビューできません。",
+      "이 결과를 바로 미리 볼 수 없습니다.",
+    ],
+    tcStart: ["开始任务", "開始任務", "Start task", "開始", "작업 시작"],
     tcStop: ["停止", "停止", "Stop", "停止", "중지"],
     tcRemove: [
       "删除记录",

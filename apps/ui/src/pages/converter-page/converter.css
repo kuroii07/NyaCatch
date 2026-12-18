@@ -365,14 +365,19 @@
   min-height: 0;
   overflow: auto;
   scrollbar-gutter: stable;
-  padding: 23px 22px;
+  padding: 18px 20px;
 }
 .cvt-settings-heading {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 25px;
+  margin-bottom: 14px;
   color: var(--wb-muted);
+  overflow-wrap: anywhere;
+}
+.cvt-settings-heading svg {
+  flex: none;
+  margin-top: 2px;
 }
 .cvt-settings-heading h2 {
   font-size: 15px;
@@ -385,7 +390,7 @@
   line-height: 1.5;
 }
 .cvt-field {
-  margin-bottom: 23px;
+  margin-bottom: 18px;
 }
 .cvt-field label {
   display: block;
@@ -502,7 +507,7 @@
   flex: none;
   gap: 9px;
   border-top: 1px solid var(--wb-line);
-  padding: 16px 22px;
+  padding: 14px 20px;
   background: var(--wb-surface);
 }
 .cvt-actions .wb-primary,
@@ -516,7 +521,9 @@
   margin-left: auto;
 }
 .cvt-actions small {
-  text-align: center;
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   color: var(--wb-muted);
   font-size: var(--nc-fs-caption);
 }
@@ -524,7 +531,9 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-.cvt-page button:focus-visible {
+.cvt-page button:focus-visible,
+.cvt-settings summary:focus-visible,
+.cvt-settings :is(select, input):focus-visible {
   outline: 2px solid var(--wb-focus, var(--wb-progress));
   outline-offset: 2px;
 }
@@ -626,4 +635,24 @@
 .cvt-file-info .cvt-option-summary {
   color: var(--wb-muted);
   font-size: var(--nc-fs-caption);
+}
+
+/* Let native details keep keyboard, focus and open state. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-nc-motion="full"] .cvt-settings details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--nc-dur-base) var(--nc-ease-out),
+        opacity var(--nc-dur-fast) var(--nc-ease-out),
+        content-visibility var(--nc-dur-base) allow-discrete;
+    }
+    html[data-nc-motion="full"] .cvt-settings details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
 }

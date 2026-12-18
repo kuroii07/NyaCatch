@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import useSWR from "swr";
 import type { DownloadTaskWithFile } from "@mediago/shared-common";
 import { http } from "@/utils";
+
+import { createThumbnailQueue } from "@/lib/thumbnail-queue";
+
+const covers = createThumbnailQueue();
 
 export function TaskThumbnail({
   task,
@@ -33,21 +43,25 @@ export function TaskThumbnail({
     observer.observe(target);
     return () => observer.disconnect();
   }, []);
+  const key = visible
+    ? JSON.stringify([
+        "task-thumbnail",
+        task.id,
+        task.url,
+        task.thumbnail || "",
+        task.status === "success",
+      ])
+    : null;
+  useLayoutEffect(() => (key ? covers.watch(key) : undefined), [key]);
   const { data } = useSWR<Blob>(
-    visible
-      ? [
-          "task-thumbnail",
-          task.id,
-          task.url,
-          task.thumbnail || "",
-          task.status === "success",
-        ]
-      : null,
-    () =>
-      http.get(`/api/downloads/${task.id}/thumbnail`, {
-        responseType: "blob",
-        timeout: 60000,
-      }),
+    key,
+    (cacheKey: string) =>
+      covers.load(cacheKey, () =>
+        http.get<Blob, Blob>(`/api/downloads/${task.id}/thumbnail`, {
+          responseType: "blob",
+          timeout: 60000,
+        }),
+      ),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,

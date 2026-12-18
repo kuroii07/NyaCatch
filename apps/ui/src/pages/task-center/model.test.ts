@@ -1,6 +1,11 @@
+import fixtures from "../../../../core/internal/db/repo/testdata/task-center.json";
+import type { Conversion } from "@mediago/shared-common";
+import { isDownloadList } from "../../api/task-cache";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  conversionKind,
+  centerPollInterval,
   canAct,
   taskKey,
   selectKeys,
@@ -118,5 +123,58 @@ test("page description and subtitle-file label remain distinct localized concept
   for (const dict of Object.values(taskCenterMessages)) {
     assert.notEqual(dict.tcSubtitle, dict.tcSubtitleFile);
     assert.ok(dict.tcSearchAction.length > 0);
+  }
+});
+
+test("center backs off while idle but follows processing and queued downloads", () => {
+  assert.equal(centerPollInterval({ list: [] }), 30000);
+  assert.equal(
+    centerPollInterval({
+      list: [{ source: "conversion", state: "waiting", status: "pending" }],
+    }),
+    30000,
+  );
+  assert.equal(
+    centerPollInterval({
+      list: [{ source: "download", state: "waiting", status: "pending" }],
+    }),
+    3000,
+  );
+  assert.equal(
+    centerPollInterval({
+      list: [{ source: "conversion", state: "running", status: "converting" }],
+    }),
+    1500,
+  );
+  assert.equal(
+    centerPollInterval({
+      list: [{ source: "download", state: "running", status: "downloading" }],
+    }),
+    3000,
+  );
+});
+test("download list invalidation includes both existing pages without refreshing the center twice", () => {
+  assert.ok(isDownloadList(["media-tasks", "done"]));
+  assert.ok(isDownloadList(["workbench-recent", "local"]));
+  assert.equal(isDownloadList(["task-center"]), false);
+  assert.equal(isDownloadList(null), false);
+});
+
+test("Go task center examples agree with local recovery and operation permissions", () => {
+  for (const item of fixtures) {
+    const source = item.source === "download" ? "download" : "conversion";
+    if (source === "conversion") {
+      const row = {
+        outputFormat: item.format ?? "",
+        options: item.options as Conversion["options"],
+        path: item.path ?? "",
+      };
+      assert.equal(conversionKind(row), item.kind);
+      assert.equal(conversionInputs(row)[0], item.path);
+    }
+    const actions = (["start", "stop", "remove"] as const).filter((action) =>
+      canAct({ source, status: item.status }, action),
+    );
+    assert.deepEqual(actions, item.actions, item.status);
   }
 });

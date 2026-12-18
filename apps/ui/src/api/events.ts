@@ -1,7 +1,21 @@
 // DOWNLOAD_EVENT_NAME is used as the channel name for dispatching download events
 import { http } from "@/utils";
 import { useDownloadStore } from "@/store/download";
-import type { DownloadEvent } from "@mediago/shared-common";
+import type {
+  DownloadCreatedEvent,
+  DownloadStatus,
+  DownloadFailedEvent,
+  DownloadProgressEvent,
+  DownloadStoppedEvent,
+} from "@mediago/shared-common";
+
+type DownloadEvent =
+  | DownloadCreatedEvent
+  | DownloadFailedEvent
+  | DownloadStoppedEvent
+  | DownloadProgressEvent
+  | { type: "start" | "success"; data: { id: number } }
+  | { type: "reconnected"; data: null };
 
 type DownloadCallback = (event: null, data: DownloadEvent) => void;
 type ConfigChange = { key: string; value: unknown };
@@ -13,7 +27,7 @@ interface TaskList {
     percent: number;
     speed: string;
     isLive: boolean;
-    status: string;
+    status: DownloadStatus;
   }>;
   total: number;
 }
@@ -23,7 +37,8 @@ let es: EventSource | null = null;
 const downloadListeners = new Set<DownloadCallback>();
 const configListeners = new Set<ConfigCallback>();
 
-let pollingTimer: ReturnType<typeof setInterval> | null = null;
+let pollingTimer: ReturnType<typeof setTimeout> | undefined;
+let pollGeneration = 0;
 
 /**
  * Initialize Go Core SSE event stream.
@@ -34,7 +49,19 @@ export function initGoEvents(coreUrl: string) {
     es.close();
   }
 
+  cancelProgressPoll();
   es = new EventSource(`${coreUrl}/api/events`);
+
+  let connected = false;
+  es.addEventListener("open", () => {
+    if (connected) dispatchDownload({ type: "reconnected", data: null });
+    connected = true;
+    scheduleProgressPoll();
+  });
+  es.addEventListener("error", () => {
+    // Recheck while SSE is offline so missed start events can recover.
+    if (pollingTimer === undefined) scheduleProgressPoll(5000);
+  });
 
   // Task creation is broadcast from Go Core's download.Create handler.
   // Driving the sidebar badge from SSE (instead of the local `increase()`
@@ -46,14 +73,14 @@ export function initGoEvents(coreUrl: string) {
     try {
       const payload = JSON.parse(e.data);
       const count =
-        typeof payload?.count === "number" && payload.count > 0
+        Number.isSafeInteger(payload?.count) && payload.count > 0
           ? payload.count
           : 1;
       const ids: number[] = Array.isArray(payload?.ids)
         ? payload.ids.map((id: unknown) => Number(id))
         : [];
       const { increase } = useDownloadStore.getState();
-      for (let i = 0; i < count; i++) increase();
+      increase(count);
 
       // Also fan out to download-event listeners so `useTasks` can
       // revalidate its list — otherwise tasks imported externally
@@ -70,13 +97,13 @@ export function initGoEvents(coreUrl: string) {
     const payload = JSON.parse(e.data);
     useDownloadStore.getState().resetEvent(Number(payload.id));
     dispatchDownload({ type: "start", data: { id: Number(payload.id) } });
-    startProgressPolling();
+    scheduleProgressPoll(150);
   });
 
   es.addEventListener("download-success", (e) => {
     const payload = JSON.parse(e.data);
     dispatchDownload({ type: "success", data: { id: Number(payload.id) } });
-    stopProgressPollingIfIdle();
+    scheduleProgressPoll(150);
   });
 
   es.addEventListener("download-failed", (e) => {
@@ -85,22 +112,19 @@ export function initGoEvents(coreUrl: string) {
       type: "failed",
       data: { id: Number(payload.id), error: payload.error },
     });
-    stopProgressPollingIfIdle();
+    scheduleProgressPoll(150);
   });
 
   es.addEventListener("download-stop", (e) => {
     const payload = JSON.parse(e.data);
     dispatchDownload({ type: "stopped", data: { id: Number(payload.id) } });
-    stopProgressPollingIfIdle();
+    scheduleProgressPoll(150);
   });
 
   es.addEventListener("config-changed", (e) => {
     const payload = JSON.parse(e.data);
     dispatchConfig({ key: payload.key, value: payload.value });
   });
-
-  // Check on init whether there are already active downloads
-  startProgressPolling();
 }
 
 /**
@@ -137,48 +161,39 @@ function dispatchConfig(data: ConfigChange) {
 
 // --- Progress polling (only while downloads are active) ---
 
-function startProgressPolling() {
-  if (pollingTimer) return;
-  pollingTimer = setInterval(async () => {
+function cancelProgressPoll() {
+  clearTimeout(pollingTimer);
+  pollingTimer = undefined;
+  pollGeneration++;
+}
+
+// A late snapshot from the previous run must not restore a reset percentage.
+function scheduleProgressPoll(delay = 0) {
+  cancelProgressPoll();
+  const generation = pollGeneration;
+  pollingTimer = setTimeout(async () => {
+    pollingTimer = undefined;
     try {
-      // Use /api/tasks which returns TaskInfo with percent/speed/isLive
-      // The shared interceptor returns the API data, not AxiosResponse.
       const result = await http.get<TaskList, TaskList>("/api/tasks");
-      const activeTasks = result.tasks.filter(
-        (t) => t.percent > 0 && t.percent < 100 && t.status === "downloading",
-      );
-      if (activeTasks.length > 0) {
-        const progress = activeTasks.map((t) => ({
+      if (generation !== pollGeneration) return;
+      const active = result.tasks.filter((t) => t.status === "downloading");
+      const progress = active
+        .filter((t) => t.percent > 0 && t.percent < 100)
+        .map((t) => ({
           id: Number(t.id),
           type: t.type,
-          percent: String(t.percent || 0),
+          percent: String(t.percent),
           speed: t.speed || "",
-          isLive: t.isLive || false,
+          isLive: !!t.isLive,
           status: t.status,
         }));
+      if (progress.length)
         dispatchDownload({ type: "progress", data: progress });
-      }
+      if (active.length || result.tasks.some((t) => t.status === "pending"))
+        scheduleProgressPoll(1000);
+      else if (es?.readyState !== EventSource.OPEN) scheduleProgressPoll(5000);
     } catch {
-      // Go Core may not be ready yet
+      if (generation === pollGeneration) scheduleProgressPoll(5000);
     }
-  }, 1000);
-}
-
-function stopPolling() {
-  if (pollingTimer) {
-    clearInterval(pollingTimer);
-    pollingTimer = null;
-  }
-}
-
-async function stopProgressPollingIfIdle() {
-  try {
-    const result = await http.get<TaskList, TaskList>("/api/tasks");
-    const hasActive = result.tasks.some((t) => t.status === "downloading");
-    if (!hasActive) {
-      stopPolling();
-    }
-  } catch {
-    // ignore
-  }
+  }, delay);
 }

@@ -1,3 +1,6 @@
+import { submitInOrder } from "@/lib/conversion-batch";
+import { byteSize } from "../../lib/byte-size";
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import useSWR from "swr";
 import { App } from "antd";
@@ -27,6 +30,8 @@ import { useConversions } from "@/hooks/use-conversions";
 import { usePlatform } from "@/hooks/use-platform";
 import {
   MediaSourceEmpty,
+  MediaSourceList,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useCompressionWorkspace } from "@/store/compress-workspace";
@@ -54,7 +59,6 @@ import {
 } from "./use-subtitles";
 import {
   appendCompressionPaths,
-  byteSize,
   compressionCRFs,
   compressionCQs,
   compressionEncoderProblem,
@@ -564,7 +568,7 @@ export default function CompressPage() {
         return;
       }
       setChecked(false);
-      for (const path of paths) {
+      const completed = await submitInOrder(paths, async (path) => {
         let created;
         try {
           created = await tasks.addConversion({
@@ -618,7 +622,7 @@ export default function CompressPage() {
           });
         } catch {
           message.error(t("vpUnknown"));
-          return;
+          return false;
         }
         if (
           !save((v) => ({
@@ -628,7 +632,7 @@ export default function CompressPage() {
           }))
         ) {
           message.error(t("vpStorage"));
-          return;
+          return false;
         }
         setPage(1);
         setRevision((v) => v + 1);
@@ -641,7 +645,9 @@ export default function CompressPage() {
             setRevision((v) => v + 1);
           }
         }
-      }
+        return true;
+      });
+      if (!completed) return;
       if (!save((v) => ({ ...v, locked: false }))) {
         message.error(t("vpStorage"));
         return;
@@ -681,6 +687,7 @@ export default function CompressPage() {
     if (showSubtitle) seekSubtitle(ms);
     else setSourceSeek((v) => ({ ms, revision: (v?.revision || 0) + 1 }));
   }
+  const sourceHost = useSourceMotion(draft.paths.length > 0);
   return (
     <div
       className="wb-page cvt-page trim-page merge-page compress-page"
@@ -715,10 +722,6 @@ export default function CompressPage() {
         scope="compress"
         ids={draft.recentIds}
         revision={revision}
-        openHistory={() => {
-          setHistoryOpen(true);
-          void action(tasks.mutate);
-        }}
         action={action}
       />
       {storageError && (
@@ -754,6 +757,7 @@ export default function CompressPage() {
       <div className="cvt-workspace">
         <div className="cvt-body merge-grid">
           <section
+            ref={sourceHost}
             className={`merge-left compress-left${!draft.paths.length ? " nc-source-empty-host" : ""}`}
             data-testid="compress-dropzone"
             onDragOver={(e) => e.preventDefault()}
@@ -932,11 +936,16 @@ export default function CompressPage() {
                     <small>{t("vpLimit")}</small>
                   </div>
                 )}
-                <div className="compress-file-list" aria-label={t("vpFiles")}>
+                <MediaSourceList
+                  ids={draft.paths}
+                  className="compress-file-list"
+                  aria-label={t("vpFiles")}
+                >
                   {draft.paths.map((path) => (
                     <div
                       className={`compress-file ${path === draft.activePath ? "is-active" : ""}`}
                       key={path}
+                      data-nc-list-key={path}
                       data-testid="compress-file"
                     >
                       <button
@@ -956,7 +965,7 @@ export default function CompressPage() {
                       />
                     </div>
                   ))}
-                </div>
+                </MediaSourceList>
                 <div className="compress-trial">
                   <label htmlFor="compress-trial-time">
                     {t("vpTrialStart")}
@@ -1032,8 +1041,9 @@ export default function CompressPage() {
               </>
             )}
           </section>
-          <aside className="cvt-settings">
+          <aside className="cvt-settings" aria-label={t("vpSettings")}>
             <div className="cvt-settings-scroll">
+              <MediaSettingsHeading title={t("vpSettings")} />
               <ExportPresets
                 kind="compress"
                 disabled={disabled || adding.current}
@@ -1475,6 +1485,7 @@ export default function CompressPage() {
                 type="button"
                 className="wb-secondary"
                 data-testid="compress-queue"
+                aria-describedby="compress-hint"
                 disabled={!valid}
                 onClick={() => void submit(false)}
               >

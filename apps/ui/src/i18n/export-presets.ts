@@ -1,4 +1,32 @@
 const rows = {
+  mgSettings: [
+    "拼接设置",
+    "拼接設定",
+    "Merge settings",
+    "結合設定",
+    "병합 설정",
+  ],
+  vpSettings: [
+    "压制设置",
+    "壓製設定",
+    "Compression settings",
+    "圧縮設定",
+    "압축 설정",
+  ],
+  capSettings: [
+    "截帧与 GIF 设置",
+    "擷取與 GIF 設定",
+    "Frame & GIF settings",
+    "フレーム・GIF 設定",
+    "프레임 및 GIF 설정",
+  ],
+  mxSettings: [
+    "封装设置",
+    "封裝設定",
+    "Muxing settings",
+    "多重化設定",
+    "먹싱 설정",
+  ],
   epUpdate: [
     "用当前参数更新",
     "以目前參數更新",

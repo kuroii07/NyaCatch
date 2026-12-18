@@ -15,7 +15,7 @@ export const koUi: Record<
   wbCompleted: "완료",
   wbTitle: "새 다운로드",
   wbSubtitle: "링크를 붙여넣고 저장할 콘텐츠를 선택하세요",
-  wbBatch: "일괄 / 고급",
+  wbBatch: "고급 작업 추가",
   wbLink: "동영상 또는 오디오 URL",
   wbPlaceholder: "동영상 또는 오디오 링크를 붙여넣으세요",
   wbParse: "링크 분석",

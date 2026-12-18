@@ -7,7 +7,8 @@ export const engineCatalogTranslations = {
       "完整目录来自随包下载引擎。同一网站的单视频、频道、合集等入口可能分别列出。",
     pcScope:
       "引擎声明支持，尚未全部在喵拾中实测；登录、地区与内容类型仍可能限制使用。已适配的合集可选集解析，其他合集、频道和直播使用原高级入口。",
-    pcSearch: "搜索完整目录，例如 Vimeo、SoundCloud、抖音",
+    pcSearch: "搜索规则、网站或粘贴链接",
+    pcNotes: "规则说明与实测范围",
     pcStatus: "引擎状态",
     pcWebsiteHint:
       "网站地址来自同版本下载引擎的官方源码；涉及多个网站的规则可展开选择，通用或嵌入规则可能没有独立官网。",
@@ -33,7 +34,8 @@ export const engineCatalogTranslations = {
       "Complete catalog from the bundled downloader. Videos, channels and collections on one site may have separate rules.",
     pcScope:
       "Listed by the engine; not all are tested in NyaCatch. Login, region and content restrictions may apply. Adapted collections support episode selection; use the advanced flow for other collections, channels and live streams.",
-    pcSearch: "Search the full catalog, e.g. Vimeo or SoundCloud",
+    pcSearch: "Search rules, sites or paste a link",
+    pcNotes: "About rules and tested coverage",
     pcStatus: "Engine status",
     pcWebsiteHint:
       "Site addresses come from the matching engine's official source. Choose a site for rules covering several domains; generic or embedded rules may have no standalone site.",
@@ -61,7 +63,8 @@ export const engineCatalogTranslations = {
       "完整目錄來自隨附下載引擎。同一網站的影片、頻道、合集等入口可能分別列出。",
     pcScope:
       "引擎聲明支援，尚未全部在喵拾中實測；登入、地區與內容類型仍可能限制使用。已適配的合集可選集解析，其他合集、頻道和直播使用原進階入口。",
-    pcSearch: "搜尋完整目錄，例如 Vimeo、SoundCloud、抖音",
+    pcSearch: "搜尋規則、網站或貼上連結",
+    pcNotes: "規則說明與實測範圍",
     pcStatus: "引擎狀態",
     pcWebsiteHint:
       "網站地址來自相同版本下載引擎的官方原始碼；涉及多個網站的規則可展開選擇，通用或嵌入規則可能沒有獨立官網。",
@@ -87,7 +90,8 @@ export const engineCatalogTranslations = {
       "同梱のダウンロードエンジンから取得した全一覧です。同じサイトでも動画、チャンネル、コレクションごとにルールが分かれる場合があります。",
     pcScope:
       "エンジン掲載はすべての検証済みを意味しません。ログイン、地域、内容の制限があります。対応済みのコレクションは話数を選択でき、その他のコレクション、チャンネル、ライブは既存の高度な入口を使用します。",
-    pcSearch: "全一覧を検索（Vimeo、SoundCloudなど）",
+    pcSearch: "ルール・サイト・URLで検索",
+    pcNotes: "ルールと検証範囲",
     pcStatus: "エンジンの状態",
     pcWebsiteHint:
       "同じバージョンの公式エンジンソースにあるサイトを開きます。複数のサイトに対応するルールは選択でき、汎用・埋め込みルールには独立したサイトがない場合があります。",
@@ -115,7 +119,8 @@ export const engineCatalogTranslations = {
       "내장 다운로드 엔진의 전체 목록입니다. 같은 사이트의 동영상, 채널, 모음은 서로 다른 규칙으로 표시될 수 있습니다.",
     pcScope:
       "엔진 목록이 모든 항목의 검증을 뜻하지는 않습니다. 로그인, 지역 및 콘텐츠 제한이 있습니다. 지원 모음은 회차를 선택할 수 있으며 기타 모음, 채널, 라이브는 기존 고급 기능을 사용하세요.",
-    pcSearch: "전체 목록 검색: Vimeo, SoundCloud 등",
+    pcSearch: "규칙, 사이트 또는 URL 검색",
+    pcNotes: "규칙 및 테스트 범위",
     pcStatus: "엔진 상태",
     pcWebsiteHint:
       "동일 버전 엔진의 공식 소스에 있는 사이트 주소입니다. 여러 사이트에 대응하는 규칙은 목록에서 선택하며, 일반·임베드 규칙은 독립 사이트가 없을 수 있습니다.",

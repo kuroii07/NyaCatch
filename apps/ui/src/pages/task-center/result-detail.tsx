@@ -1,8 +1,9 @@
+import { byteSize } from "@/lib/byte-size";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { useTranslation } from "react-i18next";
 import { App } from "antd";
-import { FolderOpen, RefreshCw } from "lucide-react";
+import { FolderOpen, RefreshCw, Play, X } from "lucide-react";
 import type { Conversion, LocalFileCheck } from "@mediago/shared-common";
 import { getCenterDetail, type CenterTask } from "@/api/task-center";
 import { usePlatform } from "@/hooks/use-platform";
@@ -11,18 +12,12 @@ import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { MediaFailureGuide } from "@/components/media-failure-guide";
 import { getDownloadLog } from "@/api/download-task";
 import { isWeb } from "@/utils";
-import { conversionInputs, taskKey } from "./model";
+import { centerDetailKey } from "@/api/task-cache";
+import TrimPreview from "../trim-page/trim-preview";
+import "../trim-page/trim.css";
+import { TaskProgress } from "./task-status";
+import { canAct, conversionInputs, taskKey } from "./model";
 
-export const bytes = (value?: number) =>
-  value === undefined || !Number.isFinite(value)
-    ? "—"
-    : value >= 1e9
-      ? `${(value / 1e9).toFixed(2)} GB`
-      : value >= 1e6
-        ? `${(value / 1e6).toFixed(2)} MB`
-        : value >= 1e3
-          ? `${(value / 1e3).toFixed(1)} KB`
-          : `${value} B`;
 const seconds = (ms?: number) =>
   ms !== undefined && ms > 0 ? `${(ms / 1000).toFixed(2)} s` : "—";
 
@@ -72,7 +67,10 @@ function RecordedSettings({ row }: { row: Conversion }) {
         ? `${c.audio.toUpperCase()}${c.bitrate ? ` · ${c.bitrate} kbps` : ""}`
         : undefined,
     ],
-    ["tcTarget", c?.targetBytes ? bytes(c.targetBytes) : undefined],
+    [
+      "tcTarget",
+      c?.targetBytes ? `${c.targetBytes / 1_000_000} MB` : undefined,
+    ],
     ["tcTrial", c?.trial ? range(c.trial) : undefined],
     ["tcSubtitleFile", c?.subtitle?.path || o?.mux?.subtitlePath],
     ["tcAudio", o?.mux?.audioPath],
@@ -96,22 +94,24 @@ export function ResultDetail({
   revision,
   onRelated,
   onRetry,
+  onStop,
   busy,
 }: {
   task: CenterTask;
   revision: number;
   onRelated: (path: string) => void;
   onRetry: () => void;
+  onStop: () => void;
   busy: boolean;
 }) {
   const { t } = useTranslation(),
     { shell } = usePlatform(),
     { message } = App.useApp();
   const { data, error, isLoading } = useSWR(
-    ["center-detail", taskKey(task), task.status, task.outputPath, revision],
+    [centerDetailKey, taskKey(task), task.status, task.outputPath],
     () => getCenterDetail(task),
-    { refreshInterval: task.state === "running" ? 3000 : 0 },
   );
+  const [previewKey, setPreviewKey] = useState<string>();
   const [inspect, setInspect] = useState(0);
   const [inspection, setInspection] = useState<{
     key: string;
@@ -161,7 +161,7 @@ export function ResultDetail({
   const inputFile = files.find((f) => f.path === inputs[0]),
     outputFile = files.find((f) => f.path === output);
   const { data: log } = useSWR(
-    download?.status === "failed" ? ["center-log", task.id, revision] : null,
+    download?.status === "failed" ? ["center-log", task.id] : null,
     () => getDownloadLog(task.id),
   );
   async function reveal(path: string) {
@@ -171,11 +171,27 @@ export function ResultDetail({
       message.error(e instanceof Error ? e.message : t("tcFileMissing"));
     }
   }
-  function filePanel(path: string, file?: LocalFileCheck) {
+  function filePanel(path: string, file?: LocalFileCheck, result = false) {
+    const media = result && file?.available && !isWeb ? file.media : undefined;
+    const canPreview =
+      media && media.durationMs > 0 && (media.hasVideo || media.hasAudio);
+    const showing = previewKey === probeKey;
     return (
       <div className="tc-file" key={path}>
         <p className="tc-path">{path}</p>
         <div className="tc-file-actions">
+          {canPreview && (
+            <button
+              type="button"
+              data-testid="center-preview"
+              className="wb-secondary"
+              aria-expanded={showing}
+              onClick={() => setPreviewKey(showing ? undefined : probeKey)}
+            >
+              {showing ? <X size={14} /> : <Play size={14} />}
+              {t(showing ? "tcClosePreview" : "trPreview")}
+            </button>
+          )}
           {!isWeb && (
             <button
               type="button"
@@ -195,6 +211,19 @@ export function ResultDetail({
             {t("tcRelated")}
           </button>
         </div>
+        {canPreview && showing && (
+          <TrimPreview
+            path={path}
+            previewOnly
+            previewErrorKey="tcPreviewError"
+            hasVideo={media.hasVideo}
+            duration={media.durationMs}
+            start=""
+            end=""
+            disabled={false}
+            change={() => {}}
+          />
+        )}
         {file?.available ? (
           <dl className="tc-properties">
             <div>
@@ -233,7 +262,7 @@ export function ResultDetail({
             </div>
             <div>
               <dt>{t("tcSize")}</dt>
-              <dd>{bytes(file.size)}</dd>
+              <dd>{byteSize(file.size)}</dd>
             </div>
           </dl>
         ) : (
@@ -257,15 +286,37 @@ export function ResultDetail({
   return (
     <div className="tc-detail-content" data-testid="task-result-detail">
       <header>
-        <span className={`tc-state is-${task.state}`}>
-          {t(`tcState_${task.state}`)}
-        </span>
         <h2>{task.name || task.path || `#${task.id}`}</h2>
         <small>
           {t(`tcKind_${task.kind}`)} · #{task.id}
         </small>
       </header>
-      {conv?.status === "failed" && (
+      {["waiting", "running", "stopped"].includes(task.state) && (
+        <div className="tc-current-task">
+          <TaskProgress task={task} />
+          {canAct(task, "start") && (
+            <button
+              type="button"
+              className="wb-secondary"
+              disabled={busy}
+              onClick={onRetry}
+            >
+              {t(task.state === "waiting" ? "tcStart" : "tcRetry")}
+            </button>
+          )}
+          {canAct(task, "stop") && (
+            <button
+              type="button"
+              className="wb-secondary"
+              disabled={busy}
+              onClick={onStop}
+            >
+              {t("tcStop")}
+            </button>
+          )}
+        </div>
+      )}
+      {task.state === "failed" && conv?.status === "failed" && (
         <LocalFailureGuide row={conv} onRetry={onRetry} busy={busy} />
       )}
       {download?.status === "failed" && (
@@ -285,29 +336,37 @@ export function ResultDetail({
           </details>
         </>
       )}
-      <section>
-        <h3>{t("tcOutput")}</h3>
-        {output ? filePanel(output, outputFile) : <p>{t("tcUnavailable")}</p>}
-        {inputs.length === 1 &&
-          inputFile?.available &&
-          outputFile?.available &&
-          (inputFile.size || 0) > 0 &&
-          outputFile.size !== undefined && (
-            <p data-testid="result-size-change">
-              {t("tcChange")}: {bytes(inputFile.size)} →{" "}
-              {bytes(outputFile.size)} (
-              {((outputFile.size / (inputFile.size || 1) - 1) * 100).toFixed(1)}
-              %)
-            </p>
+      {task.state === "done" && (
+        <section>
+          <h3>{t("tcOutput")}</h3>
+          {inputs.length === 1 &&
+            inputFile?.available &&
+            outputFile?.available &&
+            (inputFile.size || 0) > 0 &&
+            outputFile.size !== undefined && (
+              <p data-testid="result-size-change">
+                {t("tcChange")}: {byteSize(inputFile.size)} →{" "}
+                {byteSize(outputFile.size)} (
+                {((outputFile.size / (inputFile.size || 1) - 1) * 100).toFixed(
+                  1,
+                )}
+                %)
+              </p>
+            )}
+          {output ? (
+            filePanel(output, outputFile, true)
+          ) : (
+            <p>{t("tcUnavailable")}</p>
           )}
-        {output && !isWeb && (
-          <MediaHandoffMenu
-            paths={[output]}
-            compact={false}
-            testId="center-result-handoff"
-          />
-        )}
-      </section>
+          {output && !isWeb && (
+            <MediaHandoffMenu
+              paths={[output]}
+              compact={false}
+              testId="center-result-handoff"
+            />
+          )}
+        </section>
+      )}
       <section>
         <h3>{t("tcInputs")}</h3>
         {inputs[0] ? (
@@ -354,12 +413,11 @@ export function ResultDetail({
           </dl>
         )}
       </section>
-      {!isWeb && (
+      {!isWeb && probePaths.length > 0 && (
         <div>
           <button
             type="button"
             className="wb-secondary"
-            disabled={!probePaths.length}
             onClick={() => setInspect((n) => n + 1)}
           >
             <RefreshCw size={14} />

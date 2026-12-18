@@ -1,3 +1,4 @@
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
 import {
@@ -19,6 +20,8 @@ import { useConversions } from "@/hooks/use-conversions";
 import { usePlatform } from "@/hooks/use-platform";
 import {
   MediaSourceEmpty,
+  MediaSourceList,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useMergeWorkspace } from "@/store/merge-workspace";
@@ -342,6 +345,7 @@ export default function MergePage() {
       message.error(t("c09NeedFolder"));
     }
   }
+  const sourceHost = useSourceMotion(draft.items.length > 0);
   return (
     <div
       className="wb-page cvt-page trim-page merge-page"
@@ -374,7 +378,6 @@ export default function MergePage() {
         scope="merge"
         ids={draft.recentIds}
         revision={revision}
-        openHistory={() => setHistoryOpen(true)}
         action={action}
       />
       {storageError && (
@@ -410,6 +413,7 @@ export default function MergePage() {
       <div className="cvt-workspace">
         <div className="cvt-body merge-grid">
           <section
+            ref={sourceHost}
             className={`merge-left${!draft.items.length ? " nc-source-empty-host" : ""}`}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => void drop(event)}
@@ -498,7 +502,9 @@ export default function MergePage() {
                   </strong>
                   <small>{t("mgOrder")}</small>
                 </div>
-                <div
+                <MediaSourceList
+                  ids={draft.items.map((item) => item.id)}
+                  context={mode}
                   className="merge-list"
                   data-testid="merge-list"
                   role="list"
@@ -508,6 +514,7 @@ export default function MergePage() {
                     <div
                       role="listitem"
                       key={item.id}
+                      data-nc-list-key={item.id}
                       data-testid="merge-item"
                       className={`merge-item ${item.id === draft.activeId ? "is-active" : ""}`}
                       onDragOver={(event) => {
@@ -606,16 +613,19 @@ export default function MergePage() {
                       />
                     </div>
                   ))}
-                </div>
+                </MediaSourceList>
               </>
             )}
           </section>
-          <aside className="cvt-settings merge-settings">
+          <aside
+            className="cvt-settings merge-settings"
+            aria-label={t("mgSettings")}
+          >
             <div className="cvt-settings-scroll">
-              <h2>{t("mgTitle")}</h2>
-              <p className="trim-hint">
-                {t(mode === "audio" ? "mgAudioHint" : "mgVideoHint")}
-              </p>
+              <MediaSettingsHeading
+                title={t("mgSettings")}
+                hint={t(mode === "audio" ? "mgAudioHint" : "mgVideoHint")}
+              />
               <div className="cvt-field">
                 <label htmlFor="merge-name">{t("mgName")}</label>
                 <input

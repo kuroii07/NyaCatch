@@ -1,3 +1,4 @@
+import { filterPlatforms, PLATFORM_CATALOG } from "./platforms";
 import assert from "node:assert/strict";
 import test from "node:test";
 import generated from "./engine-catalog.generated.json";
@@ -100,5 +101,53 @@ test("full catalog user messages exist in all five application languages", () =>
       Object.keys(engineCatalogTranslations.en).toSorted(),
     );
     assert.ok(Object.values(values).every((value) => value.length > 0));
+  }
+});
+
+test("pasted domains match the local site and its extractor rules only", () => {
+  for (const [query, id, prefix] of [
+    [" HTTPS://M.BILIBILI.COM/video/BV123?x=1 ", "bilibili", "bilibili"],
+    ["b23.tv/test", "bilibili", "bilibili"],
+    ["youtu.be/test", "youtube", "youtube"],
+    ["twitter.com/demo/status/1", "x", "twitter"],
+    ["xhslink.com/a", "xiaohongshu", "xiaohongshu"],
+    ["v.qq.com", "qqvideo", "vqq:"],
+  ]) {
+    const sites = filterPlatforms(PLATFORM_CATALOG, {
+      query,
+      status: "all",
+      region: "all",
+      media: "all",
+    });
+    assert.deepEqual(
+      sites.map((site) => site.id),
+      [id],
+    );
+    assert.ok(
+      filterEngineCatalog(generated.extractors, query, "all").some((rule) =>
+        rule.id.toLowerCase().startsWith(prefix),
+      ),
+      query,
+    );
+  }
+  for (const query of [
+    "https://x.com.example.org/foo",
+    "https://test@youtube.com/watch",
+    "https://example.org/?url=x.com",
+    "https://[bad",
+  ]) {
+    assert.deepEqual(
+      filterEngineCatalog(generated.extractors, query, "all"),
+      [],
+    );
+    assert.deepEqual(
+      filterPlatforms(PLATFORM_CATALOG, {
+        query,
+        status: "all",
+        region: "all",
+        media: "all",
+      }),
+      [],
+    );
   }
 });

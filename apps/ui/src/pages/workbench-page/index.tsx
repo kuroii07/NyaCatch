@@ -1,3 +1,4 @@
+import { isDownloadList } from "@/api/task-cache";
 import { extractShareLinks, validMediaLink } from "../../utils/share-links";
 import { organizeOutput } from "../../utils/save-organization";
 import {
@@ -497,11 +498,7 @@ export default function WorkbenchPage() {
             setSubmitted((items) => ({ ...items, [key]: "started" }));
         }
       }
-      await mutate(
-        (cache) =>
-          Array.isArray(cache) &&
-          (cache[0] === "workbench-recent" || cache[0] === "media-tasks"),
-      );
+      await mutate(isDownloadList);
     } catch (reason) {
       message.error(
         reason instanceof Error ? reason.message : t("wbTasksError"),
@@ -1076,26 +1073,28 @@ export default function WorkbenchPage() {
                 </div>
               </div>
             )}
-            <div className="v4-file-facts">
-              <span>
-                {t("v4Format")}{" "}
-                <strong>
-                  {extension?.toUpperCase() || t("v4SourceFormat")}
-                </strong>
-              </span>
-              <span>
-                {t("v4Size")}{" "}
-                <strong>
-                  {size
-                    ? (approximate ? "≈ " : "") + formatBytes(size)
-                    : t("v4NotProvided")}
-                </strong>
-              </span>
-            </div>
-            {mode === "audio" && audioFormat === "mp3" && (
+            {preview && (
+              <div className="v4-file-facts">
+                <span>
+                  {t("v4Format")}{" "}
+                  <strong>
+                    {extension?.toUpperCase() || t("v4SourceFormat")}
+                  </strong>
+                </span>
+                <span>
+                  {t("v4Size")}{" "}
+                  <strong>
+                    {size
+                      ? (approximate ? "≈ " : "") + formatBytes(size)
+                      : t("v4NotProvided")}
+                  </strong>
+                </span>
+              </div>
+            )}
+            {preview && mode === "audio" && audioFormat === "mp3" && (
               <p className="v4-field-hint">{t("v4TranscodeHint")}</p>
             )}
-            {mode === "video" && (
+            {preview && mode === "video" && (
               <p className="v4-field-hint">
                 {selectedVideo
                   ? selectedVideo.videoCodec + " · " + qualityLabel
@@ -1159,20 +1158,20 @@ export default function WorkbenchPage() {
       </div>
       <div className="v4-action-bar">
         <div>
-          <strong>
-            {batch
-              ? t("mrSelected", {
-                  count: selectedResources.length,
-                  total: resources.length,
-                })
-              : preview
-                ? t("v4Mode_" + mode) +
+          {preview && (
+            <strong>
+              {batch
+                ? t("mrSelected", {
+                    count: selectedResources.length,
+                    total: resources.length,
+                  })
+                : t("v4Mode_" + mode) +
                   " · " +
                   (mode === "video"
                     ? qualityLabel
-                    : extension?.toUpperCase() || t("v4SourceFormat"))
-                : t("v4ReadyToParse")}
-          </strong>
+                    : extension?.toUpperCase() || t("v4SourceFormat"))}
+            </strong>
+          )}
           <span
             className={"v4-submit-hint" + (added ? " v4-submit-success" : "")}
             id={`${id}-submit-hint`}
@@ -1245,11 +1244,7 @@ export default function WorkbenchPage() {
         ref={form}
         destroyOnClose
         onConfirm={() => {
-          void mutate(
-            (cache) =>
-              Array.isArray(cache) &&
-              (cache[0] === "workbench-recent" || cache[0] === "media-tasks"),
-          );
+          void mutate(isDownloadList);
         }}
       />
     </div>

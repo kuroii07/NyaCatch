@@ -229,6 +229,30 @@
   padding: 12px;
   border-radius: var(--nc-r-md);
 }
+.s-legacy-proxy {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.s-legacy-proxy summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--wb-ink);
+}
+.s-legacy-proxy summary:focus-visible {
+  outline: 2px solid var(--wb-focus, var(--wb-progress));
+  outline-offset: 2px;
+}
+.s-legacy-proxy > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+.s-legacy-proxy p {
+  margin: 4px 0 0;
+}
 .s-draft-footer {
   display: flex;
   flex-wrap: wrap;

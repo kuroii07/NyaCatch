@@ -4,8 +4,8 @@
   <p>下载素材，整理资源，处理音视频。</p>
   <p>基于 MediaGo 的 Windows 桌面工具，集成链接下载、网页素材提取与本地媒体处理。</p>
   <p>
-    <img src="https://img.shields.io/badge/source-0.29.0-F2CA46?labelColor=242A36" alt="源码 0.29.0" />
-    <img src="https://img.shields.io/badge/release-0.29.0-242A36" alt="公开正式版 0.29.0" />
+    <img src="https://img.shields.io/badge/source-0.30.0-F2CA46?labelColor=242A36" alt="源码 0.30.0" />
+    <img src="https://img.shields.io/badge/release-0.30.0-242A36" alt="公开正式版 0.30.0" />
     <img src="https://img.shields.io/badge/platform-Windows_11-242A36" alt="已在 Windows 11 验证" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/source_license-MIT-242A36" alt="源码 MIT 许可证" /></a>
   </p>
@@ -20,18 +20,18 @@
 
 ## 下载与安装
 
-**当前正式版为 `0.29.0`，提供 Windows x64 安装版和免安装版。**
+**当前正式版为 `0.30.0`，提供 Windows x64 安装版和免安装版。**
 
-本版新增统一任务中心、结果详情与本地处理失败引导：集中筛选和操作下载/处理记录，查看输入与输出信息，失败后可按原参数重试或带回工具调整。
+本版优化导航、本地媒体工具、任务进度与批处理保护，减少慢封面造成的列表等待，修复首次翻页回退，并完善 Windows 取消任务的子进程清理。
 
-- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.29.0/NyaCatch-0.29.0-windows-x64-setup.exe)：推荐日常使用，支持检查本仓库更新，安装前需确认。
-- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.29.0/NyaCatch-0.29.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
-- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.29.0)：包含 SHA256、第三方源码资料及已知限制。
+- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.0/NyaCatch-0.30.0-windows-x64-setup.exe)：推荐日常使用，支持检查本仓库更新，安装前需确认。
+- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.0/NyaCatch-0.30.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
+- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.0)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.29.0-windows-x64-setup.exe`，209,327,382 字节（约 199.6 MiB）。SHA256：
+安装器：`NyaCatch-0.30.0-windows-x64-setup.exe`，211,764,988 字节（约 202.0 MiB）。SHA256：
 
 ```text
-d8979ef7adae5525090d5322ca1944803178bd7cc317d0ec93bbf27a8ac2ba76
+652e2ceed0eb0533a1086c2f7e07ebe1c013ad5c5137d198b9b9d561650ceac8
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -92,6 +92,18 @@ d8979ef7adae5525090d5322ca1944803178bd7cc317d0ec93bbf27a8ac2ba76
 </details>
 
 ## 版本更新
+
+- **0.30.0 正式版** 优化任务交互、本地工具参数区、慢封面加载与大批量列表翻页，完善异常提交保护。[版本说明](docs/nyacatch/0.30.0.md)
+
+- **0.30.0-beta.5 本地开发版** 减少慢封面造成的等待，修复下载列表翻页时偶尔跳回第一页的问题。[开发版说明](docs/nyacatch/0.30.0-beta.5.md)
+
+- **0.30.0-beta.4 本地开发版** 减少批量添加时的列表刷新，统一未知状态的操作限制，保护部分成功的处理任务。[开发版说明](docs/nyacatch/0.30.0-beta.4.md)
+
+- **0.30.0-beta.3 本地开发版** 资源刷新结果在面板内显示，平台搜索支持域名和链接，旧代理偏好改为只读。[开发版说明](docs/nyacatch/0.30.0-beta.3.md)
+
+- **0.30.0-beta.2 本地开发版** 统一六个媒体工具的参数区与操作提示，精简预设与历史入口，改善素材增删、拼接调序和面板展开反馈。[开发版说明](docs/nyacatch/0.30.0-beta.2.md)
+
+- **0.30.0-beta.1 本地开发版** 优化侧栏布局、首页空态、键盘多选、实时进度、结果预览和任务刷新。[开发版说明](docs/nyacatch/0.30.0-beta.1.md)
 
 - **0.29.0 正式版**：新增统一任务中心、结果详情和本地失败引导，支持混合筛选、Windows多选、批量启停/重试及仅删除记录，输出元数据和相关路径可集中查看。[更新与升级说明](docs/nyacatch/0.29.0.md)
 

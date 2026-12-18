@@ -1,3 +1,4 @@
+import { canStart, canStop, canRemove } from "../tasks-page/task-selection";
 import type { CenterTask } from "../../api/task-center";
 import type { Conversion } from "@mediago/shared-common";
 import type { MediaHandoffTarget } from "../../lib/media-handoff";
@@ -9,24 +10,14 @@ export function canAct(
   task: Pick<CenterTask, "source" | "status">,
   action: TaskAction,
 ) {
-  const known =
-    task.source === "download"
-      ? ["ready", "pending", "downloading", "stopped", "failed", "success"]
-      : ["pending", "converting", "failed", "done"];
-  if (!known.includes(task.status)) return false;
-  if (action === "start")
-    return (
-      task.source === "download"
-        ? ["ready", "stopped", "failed"]
-        : ["pending", "failed"]
-    ).includes(task.status);
-  if (action === "stop")
-    return task.source === "download"
-      ? ["pending", "downloading"].includes(task.status)
-      : task.status === "converting";
-  return task.source === "download"
-    ? !["pending", "downloading"].includes(task.status)
-    : task.status !== "converting";
+  if (task.source === "download") {
+    return { start: canStart, stop: canStop, remove: canRemove }[action](
+      task.status,
+    );
+  }
+  if (action === "stop") return task.status === "converting";
+  if (task.status === "done") return action === "remove";
+  return task.status === "pending" || task.status === "failed";
 }
 export function selectKeys(
   keys: string[],
@@ -50,22 +41,26 @@ export function selectKeys(
       : [...selected, key];
   return [key];
 }
+const isOperation = (value: unknown) =>
+  !!value && typeof value === "object" && !Array.isArray(value);
 export function conversionKind(
   row: Pick<Conversion, "options" | "outputFormat">,
 ): Exclude<CenterTask["kind"], "download"> {
   const o = row.options;
-  if (o?.mux) return "mux";
-  if (o?.capture) return "capture";
-  if (o?.compress) return "compress";
-  if (o?.merge) return "merge";
-  if (o?.trim) return "trim";
+  if (isOperation(o?.mux)) return "mux";
+  if (isOperation(o?.capture)) return "capture";
+  if (isOperation(o?.compress)) return "compress";
+  if (isOperation(o?.merge)) return "merge";
+  if (isOperation(o?.trim)) return "trim";
   if (
     ["mp3", "m4a", "aac", "flac", "wav", "ogg", "opus", "original"].includes(
-      row.outputFormat.toLowerCase(),
+      (row.outputFormat ?? "").toLowerCase(),
     )
   )
     return "audio";
-  return ["png", "jpg", "webp", "bmp"].includes(row.outputFormat.toLowerCase())
+  return ["png", "jpg", "webp", "bmp"].includes(
+    (row.outputFormat ?? "").toLowerCase(),
+  )
     ? "image"
     : "video";
 }
@@ -74,7 +69,7 @@ export function recoveryTarget(
 ): MediaHandoffTarget {
   const kind = conversionKind(row);
   return kind === "capture"
-    ? row.outputFormat.toLowerCase() === "gif"
+    ? (row.outputFormat ?? "").toLowerCase() === "gif"
       ? "gif"
       : "frame"
     : kind;
@@ -129,4 +124,24 @@ export function localFailureKind(detail: string) {
   )
     return "interrupted";
   return "unknown";
+}
+
+export function centerPollInterval(data?: {
+  list: Pick<CenterTask, "state" | "source" | "status">[];
+}) {
+  if (
+    data?.list.some(
+      (row) => row.source === "conversion" && row.state === "running",
+    )
+  )
+    return 1500;
+  if (
+    data?.list.some(
+      (row) =>
+        row.state === "running" ||
+        (row.source === "download" && row.status === "pending"),
+    )
+  )
+    return 3000;
+  return 30000;
 }

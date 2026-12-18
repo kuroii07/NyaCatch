@@ -20,7 +20,26 @@ export function useSidebarMotion(
     const routeChanged = lastRoute.current !== pathname;
     lastRoute.current = pathname;
     const navigation = host.querySelector("nav");
+    function revealCurrent() {
+      const current = navigation?.querySelector<HTMLElement>(
+        '[aria-current="page"]',
+      );
+      if (!navigation || !current) return;
+      const box = navigation.getBoundingClientRect(),
+        item = current.getBoundingClientRect();
+      if (item.top < box.top + 12)
+        navigation.scrollTop += item.top - box.top - 12;
+      else if (item.bottom > box.bottom - 12)
+        navigation.scrollTop += item.bottom - box.bottom + 12;
+    }
     const update = (animate = false) => {
+      if (navigation) {
+        navigation.dataset.scrollUp = String(navigation.scrollTop > 1);
+        navigation.dataset.scrollDown = String(
+          navigation.scrollTop + navigation.clientHeight <
+            navigation.scrollHeight - 1,
+        );
+      }
       const selected = host.querySelector<HTMLElement>('[aria-current="page"]');
       if (!selected) {
         marker.hidden = true;
@@ -70,6 +89,7 @@ export function useSidebarMotion(
       }
       initialized.current = true;
     };
+    revealCurrent();
     update(routeChanged);
     if (routeChanged) {
       wiggle.current?.cancel();
@@ -91,6 +111,7 @@ export function useSidebarMotion(
         getComputedStyle(host).paddingLeft,
         host.clientHeight,
         navigation?.clientHeight,
+        navigation?.scrollHeight,
         navigation?.scrollTop,
       ].join(":");
     let measured = geometryKey();
@@ -104,7 +125,10 @@ export function useSidebarMotion(
       wiggle.current?.cancel();
       update();
     };
-    const resize = new ResizeObserver(geometry);
+    const resize = new ResizeObserver(() => {
+      revealCurrent();
+      geometry();
+    });
     resize.observe(host);
     if (navigation) resize.observe(navigation);
     navigation?.addEventListener("scroll", geometry, { passive: true });

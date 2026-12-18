@@ -61,3 +61,23 @@ test("progress preserves monotonic percentages, speed changes, removal and retry
   store.setEvents([]);
   assert.equal(useDownloadStore.getState().eventsMap.size, 0);
 });
+
+test("one batch creation notifies once and resetting an absent task is a no-op", () => {
+  const store = useDownloadStore.getState();
+  store.clearCount();
+  const previous = useDownloadStore.getState();
+  let notifications = 0;
+  const unsubscribe = useDownloadStore.subscribe(() => notifications++);
+  try {
+    store.resetEvent(12345);
+    assert.equal(useDownloadStore.getState(), previous);
+    store.increase(200);
+    assert.equal(useDownloadStore.getState().count, 200);
+    assert.equal(notifications, 1);
+    store.increase();
+    assert.equal(useDownloadStore.getState().count, 201);
+  } finally {
+    unsubscribe();
+    store.clearCount();
+  }
+});

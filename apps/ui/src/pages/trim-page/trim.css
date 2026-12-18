@@ -105,10 +105,6 @@
 .trim-batch-summary > span {
   color: var(--wb-muted);
 }
-.trim-batch-progress button.wb-secondary {
-  padding: 6px 9px;
-  font-size: var(--nc-fs-caption);
-}
 .trim-drop {
   min-height: 160px;
 }

@@ -1,0 +1,17 @@
+[
+  {"source":"download","kind":"download","status":"pending","state":"waiting","actions":["stop"]},
+  {"source":"download","kind":"download","status":"ready","state":"waiting","actions":["start","remove"]},
+  {"source":"download","kind":"download","status":"downloading","state":"running","actions":["stop"]},
+  {"source":"download","kind":"download","status":"failed","state":"failed","actions":["start","remove"]},
+  {"source":"download","kind":"download","status":"stopped","state":"stopped","actions":["start","remove"]},
+  {"source":"download","kind":"download","status":"success","state":"done","actions":["remove"]},
+  {"source":"download","kind":"download","status":"future","state":"unknown","actions":[]},
+  {"source":"conversion","path":"D:\\素材\\合成.mkv","format":"MKV","options":{"mux":{},"capture":{},"compress":{}},"kind":"mux","status":"pending","state":"waiting","actions":["start","remove"]},
+  {"source":"conversion","path":"/素材/アニメ.mp4","format":"GIF","options":{"capture":{},"compress":{}},"kind":"capture","status":"converting","state":"running","actions":["stop"]},
+  {"source":"conversion","path":"C:\\素材\\测试.mp4","format":"mp4","options":{"compress":{},"merge":{}},"kind":"compress","status":"failed","error":"Context canceled","state":"stopped","actions":["start","remove"]},
+  {"source":"conversion","path":"D:\\素材\\音频.wav","format":"wav","options":{"merge":{"paths":["D:\\素材\\音频.wav","D:\\素材\\音声.wav"]},"trim":{}},"kind":"merge","status":"done","state":"done","actions":["remove"]},
+  {"source":"conversion","path":"/tmp/测试.mov","format":"WAV","options":{"trim":{},"mux":false},"kind":"trim","status":"failed","state":"failed","actions":["start","remove"]},
+  {"source":"conversion","path":"C:\\素材\\旧.mp4","format":"Original","kind":"audio","status":"future","state":"unknown","actions":[]},
+  {"source":"conversion","path":"/tmp/그림.png","format":"WeBp","options":{"trim":[],"merge":"legacy"},"kind":"image","status":"done","state":"done","actions":["remove"]},
+  {"source":"conversion","path":"C:\\素材\\旧版.mkv","format":"","kind":"video","status":"failed","error":"CANCELLED","state":"stopped","actions":["start","remove"]}
+]

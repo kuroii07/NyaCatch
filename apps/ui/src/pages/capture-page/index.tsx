@@ -1,3 +1,4 @@
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
 import { ExportPresets } from "@/components/export-presets";
@@ -21,6 +22,7 @@ import { useConversions } from "@/hooks/use-conversions";
 import { usePlatform } from "@/hooks/use-platform";
 import {
   MediaSourceEmpty,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useCaptureWorkspace } from "@/store/capture-workspace";
@@ -362,6 +364,7 @@ export default function CapturePage() {
     }
     setSeekTo((value) => ({ ms, revision: (value?.revision || 0) + 1 }));
   }
+  const sourceHost = useSourceMotion(!!draft.path);
   return (
     <div
       className="wb-page cvt-page trim-page merge-page capture-page"
@@ -393,7 +396,6 @@ export default function CapturePage() {
         scope="capture"
         ids={draft.recentIds}
         revision={revision}
-        openHistory={() => setHistoryOpen(true)}
         action={action}
       />
       {storageError && (
@@ -429,6 +431,7 @@ export default function CapturePage() {
       <div className="cvt-workspace">
         <div className="cvt-body merge-grid">
           <section
+            ref={sourceHost}
             className={`merge-left capture-left${!draft.path ? " nc-source-empty-host" : ""}`}
             data-testid="capture-dropzone"
             onDragOver={(e) => e.preventDefault()}
@@ -541,8 +544,12 @@ export default function CapturePage() {
               </>
             )}
           </section>
-          <aside className="cvt-settings capture-settings">
+          <aside
+            className="cvt-settings capture-settings"
+            aria-label={t("capSettings")}
+          >
             <div className="cvt-settings-scroll">
+              <MediaSettingsHeading title={t("capSettings")} />
               <ExportPresets
                 kind={draft.mode}
                 disabled={disabled || adding.current}
@@ -811,6 +818,7 @@ export default function CapturePage() {
                 type="button"
                 className="wb-secondary"
                 data-testid="capture-queue"
+                aria-describedby="capture-action-hint"
                 disabled={!valid}
                 onClick={() => void submit(false)}
               >

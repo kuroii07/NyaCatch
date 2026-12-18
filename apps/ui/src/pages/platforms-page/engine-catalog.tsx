@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { App, Dropdown } from "antd";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,10 +28,9 @@ export function EngineCatalog({ onParse }: { onParse: () => void }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<EngineStatus>("all");
   const [page, setPage] = useState(1);
-  const filtered = filterEngineCatalog(
-    bundledEngineCatalog.extractors,
-    query,
-    status,
+  const filtered = useMemo(
+    () => filterEngineCatalog(bundledEngineCatalog.extractors, query, status),
+    [query, status],
   );
   const visible = paginateEngineCatalog(filtered, page);
   async function openWebsite(id: string, url: string) {
@@ -51,33 +50,6 @@ export function EngineCatalog({ onParse }: { onParse: () => void }) {
       data-testid="engine-catalog"
       aria-label={t("pcAll")}
     >
-      <div className="p-engine-intro">
-        <div className="p-engine-heading">
-          <div className="p-engine-title">
-            <strong
-              data-testid="engine-total"
-              data-total={bundledEngineCatalog.extractors.length}
-            >
-              {t("pcRules", { count: bundledEngineCatalog.extractors.length })}
-            </strong>
-            <span>
-              {bundledEngineCatalog.engine} {bundledEngineCatalog.version}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="wb-secondary"
-            data-testid="platform-catalog-parse"
-            onClick={onParse}
-          >
-            <Link2 size={15} />
-            {t("ppCatalogAction")}
-          </button>
-        </div>
-        <p>{t("pcIntro")}</p>
-        <p className="p-engine-scope">{t("pcScope")}</p>
-        <p>{t("pcWebsiteHint")}</p>
-      </div>
       <div className="p-filter-panel p-engine-filters">
         <label className="p-search">
           <Search size={18} aria-hidden />
@@ -108,6 +80,36 @@ export function EngineCatalog({ onParse }: { onParse: () => void }) {
             <option value="broken">{t("pcBroken")}</option>
           </select>
         </label>
+      </div>
+      <div className="p-engine-intro">
+        <div className="p-engine-heading">
+          <div className="p-engine-title">
+            <strong
+              data-testid="engine-total"
+              data-total={bundledEngineCatalog.extractors.length}
+            >
+              {t("pcRules", { count: bundledEngineCatalog.extractors.length })}
+            </strong>
+            <span>
+              {bundledEngineCatalog.engine} {bundledEngineCatalog.version}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="wb-secondary"
+            data-testid="platform-catalog-parse"
+            onClick={onParse}
+          >
+            <Link2 size={15} />
+            {t("ppCatalogAction")}
+          </button>
+        </div>
+        <details className="p-catalog-notes" data-testid="engine-notes">
+          <summary>{t("pcNotes")}</summary>
+          <p>{t("pcIntro")}</p>
+          <p className="p-engine-scope">{t("pcScope")}</p>
+          <p>{t("pcWebsiteHint")}</p>
+        </details>
       </div>
       <div className="p-engine-results">
         <span

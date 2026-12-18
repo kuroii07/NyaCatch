@@ -1,4 +1,13 @@
 const rows = {
+  smLegacyProxy: [
+    "旧版代理偏好（只读）",
+    "舊版代理偏好（唯讀）",
+    "Legacy preference (read-only)",
+    "旧プロキシ設定（読み取り専用）",
+    "이전 프록시 설정(읽기 전용)",
+  ],
+  smLegacyOn: ["已开启", "已開啟", "On", "オン", "켜짐"],
+  smLegacyOff: ["已关闭", "已關閉", "Off", "オフ", "꺼짐"],
   smCacheTitle: [
     "缓存管理",
     "快取管理",

@@ -15,7 +15,7 @@ export const jaUi: Record<
   wbCompleted: "完了",
   wbTitle: "新規ダウンロード",
   wbSubtitle: "リンクを貼り付けて、保存する内容を選択",
-  wbBatch: "一括 / 詳細",
+  wbBatch: "詳細設定で追加",
   wbLink: "動画・音声の URL",
   wbPlaceholder: "動画または音声のリンクを貼り付け",
   wbParse: "リンクを解析",

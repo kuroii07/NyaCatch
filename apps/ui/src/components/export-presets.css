@@ -1,25 +1,42 @@
 .export-presets {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--wb-line);
 }
 .export-presets-heading,
-.export-presets-actions {
+.export-presets-title {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
   min-width: 0;
+  gap: 4px;
 }
 .export-presets-heading {
   justify-content: space-between;
 }
-.export-presets-heading strong {
-  font-size: var(--nc-fs-body);
+.export-presets-title strong {
+  font-size: var(--nc-fs-caption);
+  overflow-wrap: anywhere;
+}
+.export-presets-title .ant-btn {
+  flex: none;
+  color: var(--wb-muted);
+}
+.export-presets-heading > .ant-btn {
+  flex: none;
+  gap: 4px;
+  font-size: var(--nc-fs-caption);
+}
+.export-presets-actions {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+.export-presets-actions .ant-btn:not(.ant-btn-icon-only) {
+  padding-inline: 10px;
 }
 .export-presets-select {
   width: 100%;
@@ -29,15 +46,6 @@
   color: var(--wb-muted);
   font-size: var(--nc-fs-caption);
   line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.export-presets .ant-btn {
-  max-width: 100%;
-  height: auto;
-  min-height: 26px;
-  white-space: normal;
-}
-.export-presets .ant-btn > span {
   overflow-wrap: anywhere;
 }
 .export-presets .ant-alert {

@@ -1,3 +1,5 @@
+import { submitInOrder } from "@/lib/conversion-batch";
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
 import {
@@ -21,11 +23,13 @@ import { useConversions } from "@/hooks/use-conversions";
 import { usePlatform } from "@/hooks/use-platform";
 import {
   MediaSourceEmpty,
+  MediaSourceList,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useMuxWorkspace } from "@/store/mux-workspace";
 import { filenameForPath } from "../converter-page/converter-model";
-import { byteSize } from "../compress-page/compress-model";
+import { byteSize } from "@/lib/byte-size";
 import { formatTrimTime } from "../trim-page/trim-model";
 import TrimPreview from "../trim-page/trim-preview";
 import TrimBatchProgress from "../trim-page/trim-batch-progress";
@@ -372,7 +376,7 @@ export default function MuxPage() {
       setReviewed(false);
       // Confirm each saved ID before submitting the next file, so an unknown
       // response cannot create the rest of the batch without a durable record.
-      for (const path of snapshot.paths) {
+      const completed = await submitInOrder(snapshot.paths, async (path) => {
         let row;
         try {
           row = await tasks.addConversion({
@@ -405,15 +409,11 @@ export default function MuxPage() {
           });
         } catch {
           message.error(t("mxUnknown"));
-          return;
-        }
-        if (!row || !Number.isSafeInteger(row.id) || row.id <= 0) {
-          message.error(t("mxUnknown"));
-          return;
+          return false;
         }
         if (!save((d) => ({ ...d, recentIds: [...d.recentIds, row.id] }))) {
           message.error(t("mxStorage"));
-          return;
+          return false;
         }
         if (start) {
           try {
@@ -422,7 +422,9 @@ export default function MuxPage() {
             message.warning(t("mxStartUnknown"));
           }
         }
-      }
+        return true;
+      });
+      if (!completed) return;
       if (!save((d) => ({ ...d, locked: false }))) {
         message.error(t("mxStorage"));
         return;
@@ -432,6 +434,7 @@ export default function MuxPage() {
       useMuxWorkspace.setState({ busy: false });
     }
   }
+  const sourceHost = useSourceMotion(draft.paths.length > 0);
   return (
     <div
       className="wb-page cvt-page trim-page merge-page mux-page"
@@ -462,6 +465,12 @@ export default function MuxPage() {
           </span>
         </div>
       </header>
+      <TrimBatchProgress
+        ids={draft.recentIds}
+        revision={revision}
+        scope="mux"
+        action={action}
+      />
       {((draft.locked && !busy) || storageError) && (
         <div className="cvt-uncertain" role="alert">
           <span>{t(storageError ? "mxStorage" : "mxUnknown")}</span>
@@ -491,6 +500,7 @@ export default function MuxPage() {
       <div className="cvt-workspace">
         <div className="cvt-body merge-grid">
           <section
+            ref={sourceHost}
             className={`merge-left mux-left${!draft.paths.length ? " nc-source-empty-host" : ""}`}
             data-testid="mux-dropzone"
             onDragOver={(e) => e.preventDefault()}
@@ -567,7 +577,8 @@ export default function MuxPage() {
                     <small>{t("mxNoEncode")}</small>
                   </div>
                 )}
-                <div
+                <MediaSourceList
+                  ids={draft.paths}
                   className="mux-files"
                   role="list"
                   aria-label={t("mxVideo")}
@@ -581,6 +592,7 @@ export default function MuxPage() {
                       <div
                         className={`mux-file ${path === draft.activePath ? "is-active" : ""}`}
                         key={path}
+                        data-nc-list-key={path}
                         data-testid="mux-file"
                       >
                         <button
@@ -613,25 +625,16 @@ export default function MuxPage() {
                       </div>
                     );
                   })}
-                </div>
+                </MediaSourceList>
                 {draft.mode === "combine" && (
                   <small className="trim-hint">{t("mxPreviewHint")}</small>
                 )}
               </>
             )}
-            <TrimBatchProgress
-              ids={draft.recentIds}
-              revision={revision}
-              scope="mux"
-              openHistory={() => {
-                setHistoryOpen(true);
-                void action(tasks.mutate);
-              }}
-              action={action}
-            />
           </section>
-          <aside className="cvt-settings">
+          <aside className="cvt-settings" aria-label={t("mxSettings")}>
             <div className="cvt-settings-scroll">
+              <MediaSettingsHeading title={t("mxSettings")} />
               <div
                 className="cvt-quality mux-mode"
                 role="group"
@@ -913,6 +916,7 @@ export default function MuxPage() {
                 type="button"
                 className="wb-secondary"
                 data-testid="mux-queue"
+                aria-describedby="mux-hint"
                 disabled={!valid}
                 onClick={() => void submit(false)}
               >

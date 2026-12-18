@@ -143,6 +143,7 @@ export function SidebarTooltip({
     <Tooltip
       title={native ? undefined : title}
       placement="right"
+      classNames={{ root: "wb-sidebar-tooltip" }}
       trigger={["hover", "focus"]}
     >
       {trigger}

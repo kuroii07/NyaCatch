@@ -4,11 +4,6 @@
   align-items: stretch;
   overflow: hidden;
 }
-.merge-settings h2 {
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 0 14px;
-}
 .merge-left {
   display: flex;
   flex-direction: column;

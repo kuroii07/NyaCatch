@@ -1,3 +1,4 @@
+import { presetForURL } from "../source-extract/site-presets";
 export type PlatformRegion = "domestic" | "overseas";
 export type PlatformMedia = "video" | "audio" | "image" | "cover";
 export type PlatformStatus = "verified" | "partial" | "engine" | "planned";
@@ -238,11 +239,34 @@ export interface PlatformFilters {
   query: string;
 }
 
+// Treat pasted links only as local search terms. Navigation still uses
+// the reviewed website for each platform, never the pasted URL.
+export function platformSearch(query: string) {
+  const text = query.trim().toLowerCase();
+  if (!text.includes(".")) return { text };
+  try {
+    const url = new URL(/^https?:\/\//.test(text) ? text : "https://" + text);
+    if (url.username || url.password || !url.hostname.includes("."))
+      return { text };
+    const host = url.hostname.replace(/^www\./, "");
+    const id =
+      presetForURL(url.href)?.id ??
+      (host === "b23.tv"
+        ? "bilibili"
+        : host === "xhslink.com"
+          ? "xiaohongshu"
+          : undefined);
+    return { text, host, id };
+  } catch {
+    return { text };
+  }
+}
+
 export function filterPlatforms(
   catalog: SupportedPlatform[],
   filters: PlatformFilters,
 ): SupportedPlatform[] {
-  const query = filters.query.trim().toLowerCase();
+  const { text: query, id } = platformSearch(filters.query);
   return catalog.filter((platform) => {
     if (filters.region !== "all" && platform.region !== filters.region)
       return false;
@@ -252,6 +276,7 @@ export function filterPlatforms(
       return false;
     return (
       !query ||
+      platform.id === id ||
       platform.id.toLowerCase().includes(query) ||
       platform.searchTerms.some((term) => term.toLowerCase().includes(query))
     );

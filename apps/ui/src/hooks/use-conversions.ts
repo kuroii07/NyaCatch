@@ -1,3 +1,4 @@
+import { requireCreatedConversion } from "@/lib/conversion-batch";
 import useSWR from "swr";
 import {
   getConversionsKey,
@@ -37,7 +38,7 @@ export function useConversions(pagination: ConversionPagination) {
     outputFormat: string;
     quality?: string;
   }) => {
-    const result = await addApi(conv);
+    const result = requireCreatedConversion(await addApi(conv));
     mutate();
     return result;
   };

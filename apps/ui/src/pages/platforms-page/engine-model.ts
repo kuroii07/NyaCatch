@@ -1,4 +1,5 @@
-import { PLATFORM_CATALOG } from "./platforms";
+import { extractorWebsites } from "./engine-websites";
+import { platformSearch, PLATFORM_CATALOG } from "./platforms";
 
 export interface EngineExtractor {
   id: string;
@@ -44,14 +45,28 @@ export function parseExtractorList(output: string): EngineExtractor[] {
   return [...entries.values()];
 }
 
+// Build host entries lazily, only for domain searches.
+const ruleHosts = new Map<string, string[]>();
+function matchesHost(id: string, host: string) {
+  let sites = ruleHosts.get(id);
+  if (!sites) {
+    sites = extractorWebsites(id).map((site) =>
+      new URL(site).hostname.replace(/^www\./, ""),
+    );
+    ruleHosts.set(id, sites);
+  }
+  return sites.some((site) => host === site || host.endsWith("." + site));
+}
+
 export function filterEngineCatalog(
   entries: readonly EngineExtractor[],
   query: string,
   status: EngineStatus,
 ): EngineExtractor[] {
-  const text = query.trim().toLowerCase();
+  const { text, host, id } = platformSearch(query);
   const known = PLATFORM_CATALOG.find(
     (platform) =>
+      platform.id === id ||
       platform.id === text ||
       platform.searchTerms.some((alias) => alias.toLowerCase() === text),
   );
@@ -60,7 +75,9 @@ export function filterEngineCatalog(
     : text;
   return entries.filter(
     (entry) =>
-      (!search || entry.id.toLowerCase().includes(search)) &&
+      (!search ||
+        entry.id.toLowerCase().includes(search) ||
+        (host && matchesHost(entry.id, host))) &&
       (status === "all" || entry.broken === (status === "broken")),
   );
 }

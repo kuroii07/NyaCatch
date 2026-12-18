@@ -117,10 +117,7 @@ function DraftSettings({
       setError(t(proxy ? "sProxyInvalid" : "sRemoteInvalid"));
       return;
     }
-    if (
-      !value &&
-      (proxy ? draft.useProxy || draft.downloadProxySwitch : draft.enableDocker)
-    ) {
+    if (!value && (proxy ? draft.useProxy : draft.enableDocker)) {
       setError(t(proxy ? "sProxyRequired" : "sRemoteInvalid"));
       return;
     }
@@ -164,19 +161,24 @@ function DraftSettings({
               onChange={(value) => edit({ useProxy: value })}
             />
           </Row>
-          <Row
-            title={t("downloadProxySwitch")}
-            hint={t("sDownloadProxyHint")}
-            field="downloadProxySwitch"
-          >
-            <Switch
-              id="setting-downloadProxySwitch"
-              checked={draft.downloadProxySwitch}
-              disabled={busy}
-              onChange={(value) => edit({ downloadProxySwitch: value })}
-            />
-          </Row>
-          <p className="s-note">{t("sProxyScope")}</p>
+          <div className="s-note">
+            {t("sProxyScope")}
+            <details className="s-legacy-proxy" data-testid="legacy-proxy">
+              <summary>{t("smLegacyProxy")}</summary>
+              <div>
+                {t("downloadProxySwitch")}
+                <strong
+                  data-testid="legacy-proxy-value"
+                  data-enabled={!!settings.downloadProxySwitch}
+                >
+                  {t(
+                    settings.downloadProxySwitch ? "smLegacyOn" : "smLegacyOff",
+                  )}
+                </strong>
+              </div>
+              <p>{t("sDownloadProxyHint")}</p>
+            </details>
+          </div>
         </>
       ) : (
         <>

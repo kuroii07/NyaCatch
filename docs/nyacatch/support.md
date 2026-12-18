@@ -1,6 +1,6 @@
 # 功能与支持边界
 
-当前公开正式版：0.29.0，提供 Windows x64 安装版与免安装版。开发版本与公开安装包可能不同，请以[发布页](https://github.com/kuroii07/NyaCatch/releases)为准。验证范围为 Windows 11 本机隔离环境；其他系统、独立第二台电脑与全部 DPI 组合尚未验证。
+当前公开正式版为 0.30.0，提供 Windows x64 安装版与免安装版。开发版本与公开安装包可能不同，请以[发布页](https://github.com/kuroii07/NyaCatch/releases)为准。验证范围为 Windows 11 本机隔离环境；其他系统、独立第二台电脑与全部 DPI 组合尚未验证。
 
 ## 网站下载
 

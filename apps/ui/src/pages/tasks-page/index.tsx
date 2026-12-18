@@ -1,3 +1,4 @@
+import { taskListKey, isDownloadList } from "@/api/task-cache";
 import { useSearchParams } from "react-router-dom";
 import { useEffect, useId, useRef, useState } from "react";
 import { App, Dropdown } from "antd";
@@ -17,7 +18,7 @@ import { useListMotion } from "@/hooks/use-list-motion";
 import { useUrlInvoke } from "@/hooks/use-url-invoke";
 import DownloadForm, { type DownloadFormRef } from "@/components/download-form";
 import { MediaTaskRow } from "@/components/media-task-row";
-import { canRemove, canStart, selectTaskIds } from "./task-selection";
+import { canRemove, canStart, canStop, selectTaskIds } from "./task-selection";
 import { isWeb } from "@/utils";
 import { MediaHandoffMenu } from "@/components/media-handoff-menu";
 import { useMediaHandoff } from "@/hooks/use-media-handoff";
@@ -55,7 +56,7 @@ export default function TasksPage({
   const form = useRef<DownloadFormRef>(null);
   const id = useId();
   const { data, error, isLoading, mutate } = useSWR(
-    ["media-tasks", filter, page, pageSize, search, status, local],
+    [taskListKey, filter, page, pageSize, search, status, local],
     () => getDownloadTasks({ current: page, pageSize, filter, search, status }),
   );
   useMediaTaskEvents(mutate);
@@ -76,12 +77,14 @@ export default function TasksPage({
   const total = data?.total || 0;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   useEffect(() => {
+    const query = input.trim();
+    if (query === search) return;
     const timer = setTimeout(() => {
-      setSearch(input.trim());
+      setSearch(query);
       setPage(1);
     }, 250);
     return () => clearTimeout(timer);
-  }, [input]);
+  }, [input, search]);
   useEffect(() => {
     setPage(1);
     setStatus("");
@@ -91,14 +94,11 @@ export default function TasksPage({
     setSelected((current) => current.filter((value) => ids.includes(value)));
   }, [data]);
   useEffect(() => {
-    if (page > pages) setPage(pages);
-  }, [pages, page]);
+    // A new SWR key has no total until its page arrives.
+    if (data && page > pages) setPage(pages);
+  }, [data, pages, page]);
   async function refresh() {
-    await mutateCache(
-      (key) =>
-        Array.isArray(key) &&
-        (key[0] === "media-tasks" || key[0] === "workbench-recent"),
-    );
+    await mutateCache(isDownloadList);
   }
   async function run(idsToUse: number[], action: "start" | "stop" | "remove") {
     if (running.current) return;
@@ -109,7 +109,7 @@ export default function TasksPage({
           ? canStart(task.status)
           : action === "remove"
             ? canRemove(task.status)
-            : !canRemove(task.status)),
+            : canStop(task.status)),
     );
     if (!targets.length) {
       message.info(t("v4RemoveBlocked"));
@@ -186,9 +186,7 @@ export default function TasksPage({
   const startCount = selectedTasks.filter((task) =>
     canStart(task.status),
   ).length;
-  const stopCount = selectedTasks.filter(
-    (task) => !canRemove(task.status),
-  ).length;
+  const stopCount = selectedTasks.filter((task) => canStop(task.status)).length;
   const removeCount = selectedTasks.filter((task) =>
     canRemove(task.status),
   ).length;
@@ -420,7 +418,7 @@ export default function TasksPage({
                     busy ||
                     !(selected.includes(task.id)
                       ? canBulkStop
-                      : !canRemove(task.status)),
+                      : canStop(task.status)),
                 },
                 {
                   key: "remove",

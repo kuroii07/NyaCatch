@@ -1,3 +1,5 @@
+import { submitInOrder } from "@/lib/conversion-batch";
+import { MediaSettingsHeading } from "@/components/media-settings-heading";
 import { LocalFailureGuide } from "@/components/local-failure-guide";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { App } from "antd";
@@ -23,7 +25,6 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
   Square,
   Trash2,
   UploadCloud,
@@ -38,6 +39,8 @@ import { SlidingIndicator } from "@/components/sliding-indicator";
 import { NcProgress } from "@/components/nc-progress";
 import {
   MediaSourceEmpty,
+  MediaSourceList,
+  useSourceMotion,
   SourceRemoveButton,
 } from "@/components/media-source-controls";
 import { useConverterWorkspace } from "@/store/converter-workspace";
@@ -347,7 +350,6 @@ export default function ConverterPage() {
       selection,
     );
     let added = 0,
-      unknown = false,
       startFailed = false;
     try {
       const files = await shell.checkFiles(pending, submittedMode !== "image");
@@ -389,7 +391,7 @@ export default function ConverterPage() {
         !updateWorkspace((current) => ({ ...current, submission: "unknown" }))
       )
         return;
-      for (const path of pending) {
+      const completed = await submitInOrder(pending, async (path) => {
         let created: Conversion;
         try {
           created = await addConversion({
@@ -400,9 +402,8 @@ export default function ConverterPage() {
             options: submittedOptions,
           });
         } catch {
-          unknown = true;
           setChecked(false);
-          break;
+          return false;
         }
         added++;
         // Once creation is confirmed, never leave the same file in the draft for a retry.
@@ -417,8 +418,7 @@ export default function ConverterPage() {
             },
           }))
         ) {
-          unknown = true;
-          break;
+          return false;
         }
         if (startNow) {
           try {
@@ -427,8 +427,9 @@ export default function ConverterPage() {
             startFailed = true;
           }
         }
-      }
-      if (!unknown)
+        return true;
+      });
+      if (completed)
         updateWorkspace((current) => ({ ...current, submission: "idle" }));
       setPage(1);
       try {
@@ -614,6 +615,7 @@ export default function ConverterPage() {
       </div>
     );
   }
+  const sourceHost = useSourceMotion(pending.length > 0);
   return (
     <div
       className={`wb-page cvt-page ${mode === "audio" ? "audio-converter-page" : ""}`}
@@ -660,6 +662,7 @@ export default function ConverterPage() {
         <div className="cvt-body">
           <section className="cvt-left" aria-label={t("cFiles")}>
             <div
+              ref={sourceHost}
               className={`cvt-drop${!pending.length ? " nc-source-empty-host" : ""}${dragging ? " is-dragging" : ""}`}
               data-testid="converter-dropzone"
               onDragEnter={(event) => {
@@ -818,11 +821,17 @@ export default function ConverterPage() {
                 </div>
               </div>
             )}
-            <div className="cvt-list" data-testid="converter-list">
+            <MediaSourceList
+              ids={pending}
+              context={mode}
+              className="cvt-list"
+              data-testid="converter-list"
+            >
               {pending.map((path) => (
                 <div
                   className="cvt-row"
                   key={`draft-${path}`}
+                  data-nc-list-key={path}
                   data-testid="converter-draft"
                 >
                   <span className="cvt-file-icon">
@@ -917,7 +926,7 @@ export default function ConverterPage() {
                 </div>
               )}
               {!isLoading && !error && items.map(renderRecord)}
-            </div>
+            </MediaSourceList>
             {pages > 1 && (
               <div className="cvt-pagination">
                 <button
@@ -943,6 +952,10 @@ export default function ConverterPage() {
               className="cvt-settings-scroll"
               data-testid="converter-settings-scroll"
             >
+              <MediaSettingsHeading
+                title={t("cSettings")}
+                hint={t(originalAudio ? "axCopyHint" : settingsKeys[mode])}
+              />
               <ExportPresets
                 kind={mode}
                 disabled={busy || uncertain || storageError}
@@ -968,13 +981,6 @@ export default function ConverterPage() {
                   return save(() => next);
                 }}
               />
-              <div className="cvt-settings-heading">
-                <div>
-                  <h2>{t("cSettings")}</h2>
-                  <p>{t(originalAudio ? "axCopyHint" : settingsKeys[mode])}</p>
-                </div>
-                <SlidersHorizontal size={18} />
-              </div>
               <div className="cvt-preset">
                 <span>{t("c11Preset")}</span>
                 <button

@@ -1,3 +1,4 @@
+import { ChevronDown, CircleHelp, Save } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   Alert,
@@ -8,6 +9,7 @@ import {
   Input,
   Modal,
   Select,
+  Tooltip,
 } from "antd";
 import { useTranslation } from "react-i18next";
 import {
@@ -275,7 +277,17 @@ export function ExportPresets({
       data-testid="export-presets"
     >
       <div className="export-presets-heading">
-        <strong id={headingId}>{t("epTitle")}</strong>
+        <div className="export-presets-title">
+          <strong id={headingId}>{t("epTitle")}</strong>
+          <Tooltip title={t("epHint")} trigger={["hover", "focus", "click"]}>
+            <Button
+              type="text"
+              size="small"
+              aria-label={t("epHint")}
+              icon={<CircleHelp size={14} />}
+            />
+          </Tooltip>
+        </div>
         <Dropdown
           menu={{
             items: [
@@ -338,24 +350,24 @@ export function ExportPresets({
             data-testid="export-presets-manage"
           >
             {t("epManage")}
+            <ChevronDown size={13} aria-hidden="true" />
           </Button>
         </Dropdown>
       </div>
-      <Select
-        className="export-presets-select"
-        size="small"
-        disabled={mutating}
-        data-testid="export-presets-select"
-        aria-label={t("epChoose")}
-        placeholder={t("epChoose")}
-        value={current?.id}
-        onChange={setSelected}
-        options={presets.map((p) => ({ value: p.id, label: p.name }))}
-        notFoundContent={t("epEmpty")}
-      />
       <div className="export-presets-actions">
+        <Select
+          className="export-presets-select"
+          disabled={mutating}
+          data-testid="export-presets-select"
+          aria-label={t("epChoose")}
+          placeholder={t("epChoose")}
+          value={current?.id}
+          onChange={setSelected}
+          options={presets.map((p) => ({ value: p.id, label: p.name }))}
+          notFoundContent={t("epEmpty")}
+        />
         <Button
-          size="small"
+          autoInsertSpace={false}
           data-testid="export-presets-apply"
           disabled={disabled || mutating || !current || !!storageError}
           onClick={() => {
@@ -377,18 +389,21 @@ export function ExportPresets({
         >
           {t("epApply")}
         </Button>
-        <Button
-          size="small"
-          data-testid="export-presets-save"
-          disabled={disabled || mutating || !!storageError}
-          onClick={() => openEditor("save")}
-        >
-          {t("epSaveCurrent")}
-        </Button>
+        <Tooltip title={t("epSaveCurrent")} trigger={["hover", "focus"]}>
+          <Button
+            data-testid="export-presets-save"
+            aria-label={t("epSaveCurrent")}
+            icon={<Save size={16} />}
+            disabled={disabled || mutating || !!storageError}
+            onClick={() => openEditor("save")}
+          />
+        </Tooltip>
       </div>
-      <small className="export-presets-hint">
-        {t(disabled ? "epLocked" : "epHint")}
-      </small>
+      {disabled && (
+        <small className="export-presets-hint" role="status">
+          {t("epLocked")}
+        </small>
+      )}
       {!!failure && (
         <Alert
           type="error"

@@ -1,3 +1,4 @@
+import { isDownloadList } from "@/api/task-cache";
 import { extractShareLinks } from "../../utils/share-links";
 import CollectionPicker from "./collection-picker";
 import { inputsForCollection } from "./collection-model";
@@ -162,8 +163,11 @@ export default function BatchPage() {
     if (!preview?.previewSession) return;
     try {
       await removeMediaPlayback(preview.previewSession);
-    } catch (reason) {
-      console.warn("Could not release a batch thumbnail session", reason);
+    } catch {
+      message.warning({
+        key: "batch-preview-release",
+        content: t("btReleaseFailed"),
+      });
     }
   }
   useEffect(() => {
@@ -436,27 +440,27 @@ export default function BatchPage() {
       if (!Array.isArray(created) || created.length !== accepted.length)
         throw new Error("Unexpected task response");
       const selectedKeys = new Set(selected.map((item) => item.key));
-      const nextRows = rowsRef.current.map((row) => ({
-        ...row,
-        items: row.items.map((item) =>
+      const nextRows = rowsRef.current.slice();
+      for (const [index, row] of rowsRef.current.entries()) {
+        if (!row.items.some((item) => selectedKeys.has(item.key))) continue;
+        const nextItems = row.items.map((item) =>
           keys.has(item.key)
             ? { ...item, submitted: true, selected: false }
             : selectedKeys.has(item.key)
               ? { ...item, selected: false }
               : item,
-        ),
-      }));
+        );
+        nextRows[index] = { ...row, items: nextItems };
+      }
       saveDraft(nextRows, "idle");
       if (mounted.current) {
         replaceRows(nextRows);
         setSubmission("idle");
         message.success(t("btDone", { count: created.length }));
       }
-      void mutate(
-        (cache) =>
-          Array.isArray(cache) &&
-          (cache[0] === "workbench-recent" || cache[0] === "media-tasks"),
-      ).catch((reason) => console.warn("Could not refresh tasks", reason));
+      void mutate(isDownloadList).catch(() => {
+        message.warning(t("btRefreshFailed"));
+      });
     } catch (reason) {
       if (mounted.current && !creationStarted) {
         setSubmission("idle");

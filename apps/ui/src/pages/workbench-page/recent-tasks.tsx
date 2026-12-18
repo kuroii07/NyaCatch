@@ -1,3 +1,4 @@
+import { recentTasksKey } from "@/api/task-cache";
 import useSWR from "swr";
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -13,7 +14,7 @@ export function RecentTasks() {
   const { t } = useTranslation();
   const local = useAppStore((state) => state.local);
   const { data, error, isLoading, mutate } = useSWR(
-    ["workbench-recent", local],
+    [recentTasksKey, local],
     () => getDownloadTasks({ current: 1, pageSize: 3 }),
   );
   useMediaTaskEvents(mutate);

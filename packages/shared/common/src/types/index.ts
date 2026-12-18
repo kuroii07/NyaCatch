@@ -5,7 +5,7 @@ import type {
   Video,
 } from "./entities";
 
-export type Controller = Record<string | symbol, any>;
+export type Controller = object;
 
 export interface CollectionSelection {
   sourceUrl: string;
@@ -128,7 +128,7 @@ export interface DownloadParams {
   abortSignal: AbortController;
   proxy?: string;
   deleteSegments?: boolean;
-  callback: (type: string, data: any) => void;
+  callback: (type: string, data: unknown) => void;
   folder?: string;
 }
 
@@ -185,7 +185,7 @@ export enum Platform {
   Linux = "linux",
 }
 
-export interface DownloadEvent<T = any> {
+export interface DownloadEvent<T = unknown> {
   type: string;
   data: T;
 }

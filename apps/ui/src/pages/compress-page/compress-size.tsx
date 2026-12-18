@@ -1,8 +1,9 @@
+import { byteSize } from "../../lib/byte-size";
 import { useEffect, useState } from "react";
 import type { Conversion, LocalFileCheck } from "@mediago/shared-common";
 import { usePlatform } from "@/hooks/use-platform";
 import { useTranslation } from "react-i18next";
-import { byteSize, compressionSizeResult } from "./compress-model";
+import { compressionSizeResult } from "./compress-model";
 export function useCompressionOutputs(
   rows?: Conversion[],
   refreshKey: string | number | boolean = 0,

@@ -603,3 +603,25 @@
     min-height: 100px;
   }
 }
+
+.se-refresh-result {
+  color: var(--wb-ink);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.se-refresh-result[data-error="true"] {
+  color: var(--wb-error);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .se-refresh-result {
+    animation: se-refresh-in var(--nc-dur-fast) var(--nc-ease-out);
+  }
+  @keyframes se-refresh-in {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

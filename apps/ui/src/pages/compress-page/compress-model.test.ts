@@ -1,3 +1,4 @@
+import { byteSize } from "../../lib/byte-size";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -6,7 +7,6 @@ import {
   appendCompressionPaths,
   compressionFileProblem,
   compressionSizeResult,
-  byteSize,
   compressionTargetBitrate,
   compressionEncoderProblem,
 } from "./compress-model";
@@ -185,6 +185,11 @@ test("full outputs compare true sizes while trials only show a labelled extrapol
   });
   assert.equal(compressionSizeResult(trial), undefined);
   assert.equal(byteSize(1024 * 1024), "1.00 MiB");
+  assert.equal(byteSize(0), "0 B");
+  assert.equal(byteSize(1024), "1.0 KiB");
+  assert.equal(byteSize(1024 ** 3), "1.00 GiB");
+  for (const value of [undefined, -1, NaN, Infinity])
+    assert.equal(byteSize(value), "—");
 });
 test("compression locales are complete and keep size/count placeholders", () => {
   const keys = Object.keys(compressionMessages.zh).sort();

@@ -28,10 +28,14 @@ import {
   startDownload,
   stopDownload,
 } from "@/api/download-task";
-import { useDownloadStore } from "@/store/download";
+import { useDownloadProgress } from "@/hooks/use-download-progress";
 import { usePlatform } from "@/hooks/use-platform";
 import { isWeb } from "@/utils";
-import { canRemove, canStart } from "@/pages/tasks-page/task-selection";
+import {
+  canRemove,
+  canStart,
+  canStop,
+} from "@/pages/tasks-page/task-selection";
 import { TaskThumbnail } from "./task-thumbnail";
 import { conversionModes } from "@/pages/converter-page/converter-workspace";
 import type { ConversionMode } from "@/pages/converter-page/converter-model";
@@ -56,6 +60,32 @@ interface Props {
   handoffDisabledReason?: string;
 }
 
+function DownloadProgress({
+  id,
+  status,
+  name,
+}: {
+  id: number;
+  status: string;
+  name: string;
+}) {
+  const { t } = useTranslation();
+  const { percent, speed } = useDownloadProgress(id, status);
+  return (
+    <>
+      <NcProgress
+        state={status === "stopped" ? "paused" : "active"}
+        value={percent > 0 && percent < 100 ? percent : undefined}
+        label={name}
+      />
+      <small>
+        {percent > 0 && percent < 100 ? percent.toFixed(1) + "%" : ""}
+        {speed ? " · " + speed : percent >= 100 ? t("v4Indeterminate") : ""}
+      </small>
+    </>
+  );
+}
+
 export function MediaTaskRow({
   task,
   refresh,
@@ -73,9 +103,6 @@ export function MediaTaskRow({
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { shell } = usePlatform();
-  const live = useDownloadStore((state) =>
-    state.eventsMap.get(String(task.id)),
-  );
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [logs, setLogs] = useState<string | null>(null);
@@ -88,10 +115,10 @@ export function MediaTaskRow({
     },
     [task.id],
   );
-  const status = task.status || "ready";
+  const status = task.status || "unknown";
   const rowRef = useRef<HTMLDivElement>(null);
   useTaskStatusMotion(rowRef, status, task.id);
-  const active = status === "downloading" || status === "pending";
+  const active = canStop(status);
   const mode =
     task.options?.mode ||
     (/\.(mp3|m4a|opus|wav|aac)$/i.test(task.name)
@@ -105,39 +132,6 @@ export function MediaTaskRow({
       : mode === "cover" || mode === "image"
         ? FileImage
         : FileVideo;
-  const lastProgress = useRef<{ id: number; status: string; value?: number }>({
-    id: task.id,
-    status,
-  });
-  const parsedMeasurement = live ? Number(live.percent) : undefined;
-  const measurement = Number.isFinite(parsedMeasurement)
-    ? parsedMeasurement
-    : undefined;
-  useEffect(() => {
-    // Active polling contains only active tasks. Another download can therefore
-    // remove a stopped task's entry without invalidating its last measurement.
-    const before = lastProgress.current;
-    const newRun =
-      ["pending", "downloading"].includes(status) &&
-      !["pending", "downloading"].includes(before.status);
-    const reset = before.id !== task.id || newRun || status === "ready";
-    lastProgress.current = {
-      id: task.id,
-      status,
-      value:
-        status === "downloading" && measurement !== undefined
-          ? measurement
-          : reset
-            ? undefined
-            : before.value,
-    };
-  }, [measurement, status, task.id]);
-  const measuredPercent =
-    measurement ??
-    (status === "stopped" && lastProgress.current.id === task.id
-      ? lastProgress.current.value
-      : undefined);
-  const percent = Math.max(0, Math.min(100, measuredPercent || 0));
   const source =
     task.options?.source ||
     (() => {
@@ -317,24 +311,10 @@ export function MediaTaskRow({
             {status === "success" && (
               <BrandCheck width={14} height={14} data-nc-completion="true" />
             )}{" "}
-            {t("v4Status_" + status)}
+            {t("v4Status_" + status, { defaultValue: t("tcState_unknown") })}
           </span>
-          {["downloading", "pending", "stopped"].includes(status) && (
-            <>
-              <NcProgress
-                state={status === "stopped" ? "paused" : "active"}
-                value={percent > 0 && percent < 100 ? percent : undefined}
-                label={task.name}
-              />
-              <small>
-                {percent > 0 && percent < 100 ? percent.toFixed(1) + "%" : ""}
-                {live?.speed
-                  ? " · " + live.speed
-                  : percent >= 100
-                    ? t("v4Indeterminate")
-                    : ""}
-              </small>
-            </>
+          {(active || status === "stopped") && (
+            <DownloadProgress id={task.id} status={status} name={task.name} />
           )}
         </div>
         <div

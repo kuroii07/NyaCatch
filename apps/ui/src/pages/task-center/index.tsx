@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { App, Dropdown } from "antd";
 import useSWR, { useSWRConfig } from "swr";
 import { useTranslation } from "react-i18next";
@@ -17,13 +17,27 @@ import {
   deleteDownloadTask,
 } from "@/api/download-task";
 import {
+  getConversionsKey,
   startConversion,
   stopConversion,
   deleteConversion,
 } from "@/api/conversion";
 import { useAppStore } from "@/store/app";
-import { NcProgress } from "@/components/nc-progress";
-import { canAct, selectKeys, taskKey, type TaskAction } from "./model";
+import { useMediaTaskEvents } from "@/hooks/use-media-task-events";
+import {
+  centerListKey,
+  centerDetailKey,
+  isDownloadList,
+} from "@/api/task-cache";
+
+import { TaskProgress, TaskState } from "./task-status";
+import {
+  centerPollInterval,
+  canAct,
+  selectKeys,
+  taskKey,
+  type TaskAction,
+} from "./model";
 import { ResultDetail } from "./result-detail";
 import "./task-center.css";
 
@@ -35,6 +49,30 @@ const states: CenterState[] = [
   "done",
   "unknown",
 ];
+// CenterTask fields are primitives. Polling replaces row objects even when
+// only one conversion's progress changed.
+const TaskSummary = memo(function TaskSummary(row: CenterTask) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="tc-row-info">
+        <strong title={row.name || row.path}>
+          {row.name || row.path || `#${row.id}`}
+        </strong>
+        <span>
+          {t(`tcKind_${row.kind}`)} · #{row.id}
+          {row.outputFormat ? ` · ${row.outputFormat.toUpperCase()}` : ""}
+        </span>
+        <small>
+          {row.createdDate ? new Date(row.createdDate).toLocaleString() : "—"}
+        </small>
+        <TaskProgress task={row} />
+      </div>
+      <TaskState task={row} />
+    </>
+  );
+});
+
 export default function TaskCenterPage() {
   const { t } = useTranslation(),
     { message, modal } = App.useApp(),
@@ -51,14 +89,18 @@ export default function TaskCenterPage() {
     [focused, setFocused] = useState<string>(),
     [busy, setBusy] = useState(false),
     [revision, setRevision] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const reloading = useRef(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const [failures, setFailures] = useState<
     { key: string; name: string; error: string }[]
   >([]);
   const anchor = useRef<string>(undefined),
     contextKeys = useRef<string[]>([]),
     locked = useRef(false);
+  const [intervalMs, setIntervalMs] = useState(30000);
   const { data, error, isLoading, mutate } = useSWR(
-    ["task-center", kind, state, search, path, page, local],
+    [centerListKey, kind, state, search, path, page, local],
     () =>
       getCenterTasks({
         kind,
@@ -68,12 +110,20 @@ export default function TaskCenterPage() {
         current: page,
         pageSize: 40,
       }),
-    { refreshInterval: 3000, keepPreviousData: false },
+    { refreshInterval: intervalMs, keepPreviousData: false },
   );
+  // SWR evaluates functional intervals only at the next tick. Reschedule immediately after starting work.
+  useEffect(() => setIntervalMs(centerPollInterval(data)), [data]);
+  const refreshOnEvent = useCallback(() => {
+    // A short transfer may finish while the action refresh is still in flight.
+    if (!locked.current || reloading.current) void mutate();
+  }, [mutate]);
+  const cancelEventRefresh = useMediaTaskEvents(refreshOnEvent);
+  const selectedKeys = new Set(selected);
   const tasks = data?.list || [],
     keys = tasks.map(taskKey),
     active = tasks.find((v) => taskKey(v) === focused),
-    targets = tasks.filter((v) => selected.includes(taskKey(v)));
+    targets = tasks.filter((v) => selectedKeys.has(taskKey(v)));
   const pages = Math.max(1, Math.ceil((data?.total || 0) / 40));
   const scope = JSON.stringify([kind, state, search, path, page]);
   useEffect(() => {
@@ -95,7 +145,11 @@ export default function TaskCenterPage() {
   useEffect(() => {
     if (!data) return;
     const available = new Set(data.list.map(taskKey));
-    setSelected((old) => old.filter((key) => available.has(key)));
+    setSelected((old) =>
+      old.every((key) => available.has(key))
+        ? old
+        : old.filter((key) => available.has(key)),
+    );
     setFocused((old) => (old && available.has(old) ? old : undefined));
   }, [data]);
   function filter(key: string, value: string) {
@@ -105,20 +159,42 @@ export default function TaskCenterPage() {
     if (key !== "page") next.delete("page");
     setParams(next);
   }
-  async function refresh() {
-    setRevision((n) => n + 1);
-    await mutateCache(
-      (key) =>
-        Array.isArray(key) &&
-        [
-          "task-center",
-          "center-detail",
-          "workbench-recent",
-          "conversions",
-          "downloads",
-        ].includes(String(key[0])),
-    );
-    await mutate();
+  async function refresh(afterAction = false) {
+    if (reloading.current) return;
+    reloading.current = true;
+    cancelEventRefresh();
+    setRefreshing(true);
+    try {
+      // Refresh the visible list once. A changed status already switches the detail key.
+      const updated = await mutate();
+      const same =
+        active && updated?.list.find((row) => taskKey(row) === taskKey(active));
+      if (
+        same &&
+        active &&
+        same.status === active.status &&
+        same.outputPath === active.outputPath
+      ) {
+        setRevision((n) => n + 1);
+        await mutateCache([
+          centerDetailKey,
+          taskKey(active),
+          active.status,
+          active.outputPath,
+        ]);
+        if (active.source === "download" && active.status === "failed")
+          await mutateCache(["center-log", active.id]);
+      }
+      if (afterAction)
+        await mutateCache(
+          (key) =>
+            isDownloadList(key) ||
+            (Array.isArray(key) && key[0] === getConversionsKey),
+        );
+    } finally {
+      reloading.current = false;
+      setRefreshing(false);
+    }
   }
   function choose(
     task: CenterTask,
@@ -138,7 +214,7 @@ export default function TaskCenterPage() {
     setFocused(key);
   }
   async function run(action: TaskAction, requested: string[]) {
-    if (locked.current) return;
+    if (locked.current || reloading.current) return;
     locked.current = true;
     setBusy(true);
     setFailures([]);
@@ -191,7 +267,7 @@ export default function TaskCenterPage() {
               skipped: requested.length - eligible.length,
             }),
       );
-      await refresh();
+      await refresh(true);
     } catch (e) {
       message.error(e instanceof Error ? e.message : t("tcLoadError"));
     } finally {
@@ -220,6 +296,11 @@ export default function TaskCenterPage() {
     ["stop", "tcStop", Square],
     ["remove", "tcRemove", Trash2],
   ] as const;
+  const menuItems = controls.map(([action, label]) => ({
+    key: action,
+    label: t(label),
+    disabled: busy || refreshing || !targets.some((row) => canAct(row, action)),
+  }));
   const tool =
     active?.kind === "download"
       ? "/queue"
@@ -240,7 +321,8 @@ export default function TaskCenterPage() {
           type="button"
           className="wb-secondary"
           data-testid="center-refresh"
-          disabled={busy}
+          disabled={busy || refreshing}
+          aria-busy={refreshing}
           onClick={() =>
             void refresh().catch(() => message.error(t("tcLoadError")))
           }
@@ -315,7 +397,12 @@ export default function TaskCenterPage() {
             type="checkbox"
             aria-label={t("tcSelectPage")}
             disabled={!tasks.length || busy}
-            checked={!!tasks.length && keys.every((k) => selected.includes(k))}
+            ref={(box) => {
+              if (box)
+                box.indeterminate =
+                  targets.length > 0 && targets.length < tasks.length;
+            }}
+            checked={!!tasks.length && keys.every((k) => selectedKeys.has(k))}
             onChange={(e) => setSelected(e.target.checked ? keys : [])}
           />
           {t("tcSelected", { count: targets.length })}
@@ -326,11 +413,17 @@ export default function TaskCenterPage() {
             type="button"
             className="wb-secondary"
             data-testid={`center-${action}`}
-            disabled={busy || !targets.some((task) => canAct(task, action))}
+            disabled={
+              busy ||
+              refreshing ||
+              !targets.some((task) => canAct(task, action))
+            }
             onClick={() => act(action)}
           >
             <Icon size={14} />
             {t(label)}
+            {targets.length > 1 &&
+              " (" + targets.filter((row) => canAct(row, action)).length + ")"}
           </button>
         ))}
         <small>{t("tcSelectionHint")}</small>
@@ -348,6 +441,10 @@ export default function TaskCenterPage() {
       <div className="tc-split">
         <section className="tc-list-panel" aria-label={t("tcTitle")}>
           <div
+            ref={listRef}
+            role="listbox"
+            aria-label={t("tcTitle")}
+            aria-multiselectable="true"
             className="tc-list"
             data-testid="center-list"
             aria-busy={isLoading}
@@ -363,44 +460,62 @@ export default function TaskCenterPage() {
               </div>
             ) : null}
             {!error &&
-              tasks.map((row) => {
+              tasks.map((row, index) => {
                 const key = taskKey(row);
                 return (
                   <Dropdown
                     key={key}
                     trigger={["contextMenu"]}
                     menu={{
-                      items: controls.map(([action, label]) => ({
-                        key: action,
-                        label: t(label),
-                        disabled:
-                          busy ||
-                          !tasks.some(
-                            (v) =>
-                              selected.includes(taskKey(v)) &&
-                              canAct(v, action),
-                          ),
-                      })),
+                      items: menuItems,
                       onClick: ({ key: actionKey }) =>
                         act(actionKey as TaskAction, contextKeys.current),
                     }}
                   >
                     <article
-                      className={`tc-row${selected.includes(key) ? " is-selected" : ""}${focused === key ? " is-focused" : ""}`}
+                      className={`tc-row${selectedKeys.has(key) ? " is-selected" : ""}${focused === key ? " is-focused" : ""}`}
                       data-testid={`center-row-${key}`}
-                      tabIndex={0}
+                      role="option"
+                      aria-selected={selectedKeys.has(key)}
+                      tabIndex={
+                        (active ? taskKey(active) : keys[0]) === key ? 0 : -1
+                      }
                       aria-label={t("tcSelectTask", {
                         name: row.name || row.path || `#${row.id}`,
                       })}
                       onClick={(e) => choose(row, e)}
                       onKeyDown={(e) => {
+                        if (locked.current) return;
                         if (e.key === " " || e.key === "Enter") {
                           e.preventDefault();
-                          choose(row, e);
+                          choose(row, e, e.key === " ");
+                        } else if (
+                          ["ArrowUp", "ArrowDown", "Home", "End"].includes(
+                            e.key,
+                          )
+                        ) {
+                          e.preventDefault();
+                          const next =
+                            e.key === "Home"
+                              ? 0
+                              : e.key === "End"
+                                ? tasks.length - 1
+                                : index + (e.key === "ArrowDown" ? 1 : -1);
+                          if (!tasks[next]) return;
+                          if (e.shiftKey && !anchor.current)
+                            anchor.current = key;
+                          choose(tasks[next], e);
+                          const target =
+                            listRef.current?.querySelectorAll<HTMLElement>(
+                              ".tc-row",
+                            )[next];
+                          target?.focus({ preventScroll: true });
+                          target?.scrollIntoView({ block: "nearest" });
                         }
                       }}
                       onContextMenu={() => {
-                        const next = selected.includes(key) ? selected : [key];
+                        if (locked.current) return;
+                        const next = selectedKeys.has(key) ? selected : [key];
                         setSelected(next);
                         setFocused(key);
                         contextKeys.current = next;
@@ -409,10 +524,11 @@ export default function TaskCenterPage() {
                     >
                       <input
                         type="checkbox"
+                        tabIndex={-1}
                         aria-label={t("tcSelectTask", {
                           name: row.name || row.path || `#${row.id}`,
                         })}
-                        checked={selected.includes(key)}
+                        checked={selectedKeys.has(key)}
                         disabled={busy}
                         onClick={(e) => e.stopPropagation()}
                         onKeyDown={(e) => e.stopPropagation()}
@@ -420,35 +536,7 @@ export default function TaskCenterPage() {
                           choose(row, e.nativeEvent as MouseEvent, true)
                         }
                       />
-                      <div className="tc-row-info">
-                        <strong title={row.name || row.path}>
-                          {row.name || row.path || `#${row.id}`}
-                        </strong>
-                        <span>
-                          {t(`tcKind_${row.kind}`)} · #{row.id}
-                          {row.outputFormat
-                            ? ` · ${row.outputFormat.toUpperCase()}`
-                            : ""}
-                        </span>
-                        <small>
-                          {row.createdDate
-                            ? new Date(row.createdDate).toLocaleString()
-                            : "—"}
-                        </small>
-                        {row.state === "running" && (
-                          <NcProgress
-                            label={row.name}
-                            value={
-                              row.source === "conversion"
-                                ? row.progress
-                                : undefined
-                            }
-                          />
-                        )}
-                      </div>
-                      <span className={`tc-state is-${row.state}`}>
-                        {t(`tcState_${row.state}`)}
-                      </span>
+                      <TaskSummary {...row} />
                     </article>
                   </Dropdown>
                 );
@@ -482,18 +570,23 @@ export default function TaskCenterPage() {
         </section>
         <aside
           className="tc-detail"
+          key={focused}
           aria-label={t("tcResult")}
           data-testid="center-detail"
         >
           {active ? (
             <>
               <div className="tc-detail-tools">
+                <span className={"tc-state is-" + active.state}>
+                  {t("tcState_" + active.state)}
+                </span>
                 <Link className="wb-secondary" to={tool}>
                   {t("tcOpenTool")}
                 </Link>
               </div>
               <ResultDetail
                 task={active}
+                onStop={() => act("stop", [taskKey(active)])}
                 revision={revision}
                 onRelated={(value) => {
                   const next = new URLSearchParams();
@@ -501,7 +594,7 @@ export default function TaskCenterPage() {
                   setParams(next);
                 }}
                 onRetry={() => act("start", [taskKey(active)])}
-                busy={busy}
+                busy={busy || refreshing}
               />
             </>
           ) : (

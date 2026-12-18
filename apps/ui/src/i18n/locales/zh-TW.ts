@@ -15,7 +15,7 @@ export const zhTWUi: Record<
   wbCompleted: "已完成",
   wbTitle: "新增下載",
   wbSubtitle: "貼上連結，選擇要儲存的內容",
-  wbBatch: "批次 / 進階",
+  wbBatch: "進階建單",
   wbLink: "影片或音訊連結",
   wbPlaceholder: "貼上影片或音訊連結",
   wbParse: "解析連結",
