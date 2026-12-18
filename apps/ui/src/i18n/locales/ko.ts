@@ -83,6 +83,12 @@ export const koUi: Record<
     "출처 플랫폼이 요청을 일시적으로 차단했습니다. 나중에 다시 시도하세요.",
   v4Login:
     "이 콘텐츠에는 로그인이나 접근 권한이 필요할 수 있습니다. 현재 버전은 익명으로 접근합니다.",
+  v4YouTubeBotCheck:
+    "YouTube가 익명 요청을 거부했습니다. 설정에서 기본 브라우저 로그인 상태 사용을 켜고 다시 시도하세요. 이미 켰다면 브라우저를 완전히 종료하세요.",
+  v4YouTubeCookiesLocked:
+    "브라우저 쿠키 데이터베이스를 읽을 수 없습니다. 기본 브라우저를 완전히 종료한 뒤 다시 시도하세요.",
+  v4YouTubeCookiesUnsupported:
+    "현재 시스템 기본 브라우저는 YouTube 로그인 상태 읽기를 지원하지 않습니다.",
   v4XMediaUnavailable:
     "X가 익명 요청에 동영상 정보를 제공하지 않았습니다. 게시물이 제한되었거나 이용할 수 없거나 동영상이 없을 수 있습니다. X에서 원본 게시물을 확인하세요.",
   v4Timeout: "분석 시간이 초과되었습니다. 네트워크를 확인하고 다시 시도하세요.",
@@ -221,6 +227,16 @@ export const koUi: Record<
   sThemeDesc_sunset: "살구빛 흰색과 주황의 따뜻하고 활기찬 조화",
   sSelected: "선택됨",
   sProxyHint: "NyaCatch에서 사용할 프록시 주소를 설정합니다.",
+  sYoutubeCookiesSection: "YouTube 분석 로그인 상태",
+  sYoutubeCookiesSectionHint:
+    "시스템 기본 브라우저 로그인 상태를 사용해 분석할 수 있습니다.",
+  sYoutubeBrowserCookies: "기본 브라우저의 YouTube 쿠키 사용",
+  sYoutubeBrowserCookiesHint:
+    "YouTube 분석 및 다운로드에만 사용됩니다. 켜면 yt-dlp가 기본 브라우저 쿠키 데이터베이스를 임시 복사하고 정상 종료 후 정리합니다. NyaCatch는 쿠키를 장기 저장하거나 기록하지 않습니다. 읽기에 실패하면 브라우저를 완전히 종료한 뒤 다시 시도하세요.",
+  sYoutubeCookiesConfirmTitle: "브라우저 쿠키 읽기를 허용할까요?",
+  sYoutubeCookiesConfirmBody:
+    "yt-dlp는 YouTube 분석 및 다운로드를 위해 기본 브라우저 쿠키 데이터베이스를 이 기기에 임시 복사하고 정상 종료 후 정리합니다. 임시 사본에는 다른 사이트 쿠키가 포함될 수 있습니다. NyaCatch는 장기 저장하거나 기록하지 않습니다. 강제 종료 시 정리가 중단될 수 있습니다. 켤까요?",
+  sYoutubeCookiesEnable: "켜고 허용",
   sProxyScope:
     "NyaCatch 내부에만 적용되며 시스템이나 다른 앱의 프록시 설정은 바꾸지 않습니다.",
   sProxyAddressHint:

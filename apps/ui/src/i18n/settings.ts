@@ -48,6 +48,15 @@ export const settingsTranslations = {
     sProxyRequired: "开启代理前请先填写有效地址。",
     sProxySwitchHint:
       "开启后，链接解析、新下载和素材浏览使用上述地址；关闭后，解析与下载不使用此地址，素材浏览跟随系统代理。",
+    sYoutubeCookiesSection: "YouTube 解析登录态",
+    sYoutubeCookiesSectionHint: "可选用系统默认浏览器的登录态解析 YouTube。",
+    sYoutubeBrowserCookies: "使用默认浏览器的 YouTube Cookie",
+    sYoutubeBrowserCookiesHint:
+      "仅用于 YouTube 解析与下载。开启时 yt-dlp 会暂存默认浏览器 Cookie 数据库以读取登录态，正常结束后清理；喵拾不会长期保存或记录 Cookie。读取失败时请完全退出浏览器后重试。",
+    sYoutubeCookiesConfirmTitle: "允许读取默认浏览器 Cookie？",
+    sYoutubeCookiesConfirmBody:
+      "yt-dlp 会在本机临时复制默认浏览器的 Cookie 数据库用于 YouTube 解析与下载，并在正常结束后清理。临时副本可能含其他网站的 Cookie；喵拾不会长期保存或记录它们。强制结束进程可能中断清理。是否开启？",
+    sYoutubeCookiesEnable: "开启并允许",
     sDownloadProxyHint:
       "此项仅保留旧版偏好，当前下载流程不读取此开关；请通过上方“使用此代理”控制下载代理。",
     sApply: "应用更改",
@@ -159,6 +168,16 @@ export const settingsTranslations = {
     sProxyRequired: "Enter a valid address before enabling a proxy.",
     sProxySwitchHint:
       "On: link parsing, new downloads and media browsing use this address. Off: parsing and downloads do not use this address; media browsing follows the system proxy.",
+    sYoutubeCookiesSection: "YouTube sign-in for parsing",
+    sYoutubeCookiesSectionHint:
+      "Optionally use the system default browser's sign-in state for YouTube.",
+    sYoutubeBrowserCookies: "Use YouTube cookies from the default browser",
+    sYoutubeBrowserCookiesHint:
+      "Used only for YouTube parsing and downloads. yt-dlp temporarily copies the default browser's cookie database and cleans it up after normal completion. NyaCatch does not keep or log cookies. If access fails, fully quit the browser and retry.",
+    sYoutubeCookiesConfirmTitle: "Allow access to browser cookies?",
+    sYoutubeCookiesConfirmBody:
+      "yt-dlp temporarily copies the default browser's cookie database on this device for YouTube parsing and downloads, then cleans it up after normal completion. The temporary copy may contain cookies for other sites; NyaCatch does not keep or log them. Force-closing the process may interrupt cleanup. Enable this option?",
+    sYoutubeCookiesEnable: "Enable and allow",
     sDownloadProxyHint:
       "Saved for compatibility. Current downloads do not read this switch; use the switch above to control their proxy.",
     sApply: "Apply changes",

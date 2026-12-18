@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "engine": "yt-dlp",
-  "version": "2026.10.21",
-  "binarySha256": "33121d192d706e62f684a06f80918e3f3a8ba52ac3a65213b6951c39c7d9f555",
-  "rawEntryCount": 1755,
+  "version": "2026.12.12",
+  "binarySha256": "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6",
+  "rawEntryCount": 1756,
   "extractors": [
     {
       "id": "10play",
@@ -1458,6 +1458,10 @@
       "broken": false
     },
     {
+      "id": "ebay:live",
+      "broken": false
+    },
+    {
       "id": "egghead:course",
       "broken": false
     },
@@ -2610,15 +2614,7 @@
       "broken": true
     },
     {
-      "id": "la7.it",
-      "broken": false
-    },
-    {
-      "id": "la7.it:pod:episode",
-      "broken": false
-    },
-    {
-      "id": "la7.it:podcast",
+      "id": "la7play.it",
       "broken": false
     },
     {
@@ -3754,8 +3750,8 @@
       "broken": false
     },
     {
-      "id": "NRLTV",
-      "broken": true
+      "id": "nrlwatch",
+      "broken": false
     },
     {
       "id": "nts.live",
@@ -4035,14 +4031,6 @@
     },
     {
       "id": "PerformGroup",
-      "broken": false
-    },
-    {
-      "id": "periscope",
-      "broken": false
-    },
-    {
-      "id": "periscope:user",
       "broken": false
     },
     {
@@ -5262,6 +5250,14 @@
       "broken": false
     },
     {
+      "id": "SPWN",
+      "broken": false
+    },
+    {
+      "id": "SPWNCrew",
+      "broken": false
+    },
+    {
       "id": "sr:mediathek",
       "broken": false
     },
@@ -5335,6 +5331,10 @@
     },
     {
       "id": "Stripchat",
+      "broken": false
+    },
+    {
+      "id": "Studyflix",
       "broken": false
     },
     {
@@ -6014,6 +6014,10 @@
       "broken": false
     },
     {
+      "id": "twitter:event",
+      "broken": false
+    },
+    {
       "id": "twitter:shortener",
       "broken": false
     },
@@ -6563,7 +6567,7 @@
     },
     {
       "id": "whowatch",
-      "broken": true
+      "broken": false
     },
     {
       "id": "Whyp",

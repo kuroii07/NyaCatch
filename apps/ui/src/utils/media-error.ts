@@ -6,7 +6,7 @@ export type MediaErrorCategory =
 
 export function classifyMediaError(message: string): MediaErrorCategory {
   if (
-    /\b(401|403|412|429)\b|sign.in|login|cookies|rate.limit|forbidden|geo.?restrict/i.test(
+    /\b(401|403|412|429)\b|sign.in|login|cookies|rate.limit|forbidden|geo.?restrict|not a bot/i.test(
       message,
     )
   ) {

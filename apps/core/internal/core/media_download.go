@@ -29,7 +29,7 @@ func MediaFilenameStem(name string) string {
 	return name
 }
 
-func BuildMediaArguments(p DownloadParams, binaryDir, report, proxy string) ([]string, error) {
+func BuildMediaArguments(p DownloadParams, binaryDir, report, proxy string, cookieArgs ...string) ([]string, error) {
 	o := p.Options
 	if o == nil {
 		return nil, errors.New("media output options missing")
@@ -92,6 +92,7 @@ func BuildMediaArguments(p DownloadParams, binaryDir, report, proxy string) ([]s
 	if proxy != "" {
 		args = append(args, "--proxy", proxy)
 	}
+	args = append(args, cookieArgs...)
 	if postmedia.IsVimeoSource(p.URL) {
 		args = append(args, postmedia.PluginArguments(binaryDir, p.URL)...)
 	}
@@ -156,7 +157,11 @@ func (d *DownloaderSvc) downloadMedia(ctx context.Context, p DownloadParams, cb 
 		}
 		p.URL = refreshed
 	}
-	args, err := BuildMediaArguments(p, filepath.Dir(bin), reportPath, proxy)
+	cookieArgs, err := d.youtubeBrowserCookieArgs(p.URL)
+	if err != nil {
+		return err
+	}
+	args, err := BuildMediaArguments(p, filepath.Dir(bin), reportPath, proxy, cookieArgs...)
 	if err != nil {
 		return err
 	}

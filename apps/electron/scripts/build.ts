@@ -100,6 +100,7 @@ function getReleaseConfig(): Configuration {
       {
         from: "./app/build/deps",
         to: "deps",
+        filter: ["**/*", "!yt-dlp-*.exe"],
       },
       {
         // MediaGo browser extension (Manifest V3). Shipped unpacked
@@ -309,7 +310,11 @@ try {
 const platformKey = `${os.platform()}-${os.arch()}`;
 const localDepsDir = path.resolve(projectRoot, ".deps", platformKey);
 try {
-  await fs.cp(localDepsDir, depsDir, { recursive: true, force: true });
+  await fs.cp(localDepsDir, depsDir, {
+    recursive: true,
+    force: true,
+    filter: (source) => !/^yt-dlp-.+\.exe$/i.test(path.basename(source)),
+  });
   await fs.cp(
     path.join(projectRoot, "apps/core/plugins"),
     path.join(depsDir, "plugins"),

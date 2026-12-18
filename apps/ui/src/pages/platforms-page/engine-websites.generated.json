@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "version": "2026.10.21",
+  "version": "2026.12.12",
   "source": {
-    "version": "2026.10.21",
-    "url": "https://files.pythonhosted.org/packages/b7/75/ae700ddc7e0b1095fd06cf7e251627dcf4cafcaff460cce92cdc08023b13/yt_dlp-2026.10.21-py3-none-any.whl",
-    "sha256": "94a3a3e2c423129d0bbd2f1be000c4171fa1226c29e251c84aff868f2851c247",
-    "project": "https://github.com/yt-dlp/yt-dlp/tree/2026.10.21"
+    "version": "2026.12.12",
+    "url": "https://files.pythonhosted.org/packages/c8/b0/648ddb4e9c0a03af66f85e363f8034def1ca281c48e73118238e00676299/yt_dlp-2026.12.12-py3-none-any.whl",
+    "sha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
+    "project": "https://github.com/yt-dlp/yt-dlp/tree/2026.12.12"
   },
   "rules": {
     "10play": [
@@ -2650,6 +2650,12 @@
         "source": "yt_dlp/extractor/ebay.py"
       }
     ],
+    "ebay:live": [
+      {
+        "url": "https://www.ebay.com/",
+        "source": "yt_dlp/extractor/ebay.py"
+      }
+    ],
     "egghead:course": [
       {
         "url": "https://egghead.io/",
@@ -4648,21 +4654,9 @@
         "source": "yt_dlp/extractor/kuwo.py"
       }
     ],
-    "la7.it": [
+    "la7play.it": [
       {
-        "url": "https://www.la7.it/",
-        "source": "yt_dlp/extractor/la7.py"
-      }
-    ],
-    "la7.it:pod:episode": [
-      {
-        "url": "https://www.la7.it/",
-        "source": "yt_dlp/extractor/la7.py"
-      }
-    ],
-    "la7.it:podcast": [
-      {
-        "url": "https://www.la7.it/",
+        "url": "https://www.la7play.it/",
         "source": "yt_dlp/extractor/la7.py"
       }
     ],
@@ -6486,7 +6480,7 @@
     ],
     "Nitter": [
       {
-        "url": "https://nitter.freedit.eu/",
+        "url": "https://bird.habedieeh.re/",
         "source": "yt_dlp/extractor/nitter.py"
       }
     ],
@@ -6746,7 +6740,7 @@
         "source": "yt_dlp/extractor/nrk.py"
       }
     ],
-    "NRLTV": [
+    "nrlwatch": [
       {
         "url": "https://www.nrl.com/",
         "source": "yt_dlp/extractor/nrl.py"
@@ -7312,18 +7306,6 @@
       {
         "url": "https://player.performgroup.com/",
         "source": "yt_dlp/extractor/performgroup.py"
-      }
-    ],
-    "periscope": [
-      {
-        "url": "https://www.periscope.tv/",
-        "source": "yt_dlp/extractor/periscope.py"
-      }
-    ],
-    "periscope:user": [
-      {
-        "url": "https://www.periscope.tv/",
-        "source": "yt_dlp/extractor/periscope.py"
       }
     ],
     "PGATour": [
@@ -9440,6 +9422,18 @@
         "source": "yt_dlp/extractor/sproutvideo.py"
       }
     ],
+    "SPWN": [
+      {
+        "url": "https://spwn.jp/",
+        "source": "yt_dlp/extractor/spwn.py"
+      }
+    ],
+    "SPWNCrew": [
+      {
+        "url": "https://spwn.jp/",
+        "source": "yt_dlp/extractor/spwn.py"
+      }
+    ],
     "sr:mediathek": [
       {
         "url": "https://www.sr-mediathek.de/",
@@ -9566,6 +9560,12 @@
       {
         "url": "https://stripchat.com/",
         "source": "yt_dlp/extractor/stripchat.py"
+      }
+    ],
+    "Studyflix": [
+      {
+        "url": "https://studyflix.de/",
+        "source": "yt_dlp/extractor/studyflix.py"
       }
     ],
     "stv:player": [
@@ -10778,10 +10778,6 @@
     ],
     "twitter:broadcast": [
       {
-        "url": "https://twitter.com/",
-        "source": "yt_dlp/extractor/twitter.py"
-      },
-      {
         "url": "https://x.com/",
         "source": "yt_dlp/extractor/twitter.py"
       }
@@ -10789,6 +10785,12 @@
     "twitter:card": [
       {
         "url": "https://twitter.com/",
+        "source": "yt_dlp/extractor/twitter.py"
+      }
+    ],
+    "twitter:event": [
+      {
+        "url": "https://x.com/",
         "source": "yt_dlp/extractor/twitter.py"
       }
     ],

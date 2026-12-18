@@ -1,6 +1,7 @@
 package service
 
 import (
+	"caorushizi.cn/mediago/pkg/youtube"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +19,25 @@ func TestPreviewUsesConfiguredProxyAsSingleArgument(t *testing.T) {
 	}
 	if slices.Contains(MediaPreviewArguments("https://example.com/watch", ""), "--proxy") {
 		t.Fatal("empty proxy differs from the legacy queue behavior")
+	}
+}
+
+func TestPreviewIncludesOptInBrowserCookiesOnlyForYouTube(t *testing.T) {
+	args, err := youtube.CookieArgs("https://www.youtube.com/watch?v=aqz-KE-bpKQ", "chrome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	preview := MediaPreviewArguments("https://www.youtube.com/watch?v=aqz-KE-bpKQ", "", args...)
+	index := slices.Index(preview, "--cookies-from-browser")
+	if index < 0 || preview[index+1] != "chrome" || preview[len(preview)-2] != "--" {
+		t.Fatalf("YouTube browser cookies were not passed safely: %v", preview)
+	}
+	other, err := youtube.CookieArgs("https://example.com/watch", "chrome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(MediaPreviewArguments("https://example.com/watch", "", other...), "--cookies-from-browser") {
+		t.Fatal("browser cookies leaked into a non-YouTube parse")
 	}
 }
 

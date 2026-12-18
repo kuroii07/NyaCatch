@@ -83,6 +83,12 @@ export const jaUi: Record<
     "配信元が一時的にリクエストを拒否しました。時間をおいてお試しください。",
   v4Login:
     "このメディアの取得にはログインやアクセス権限が必要な場合があります。現在は匿名でアクセスしています。",
+  v4YouTubeBotCheck:
+    "YouTube が匿名リクエストを拒否しました。設定で既定ブラウザーのログイン状態を有効にして再試行してください。有効済みの場合はブラウザーを完全に終了してください。",
+  v4YouTubeCookiesLocked:
+    "ブラウザーの Cookie データベースを読み取れません。既定ブラウザーを完全に終了して再試行してください。",
+  v4YouTubeCookiesUnsupported:
+    "現在のシステム既定ブラウザーは YouTube ログイン状態の読み取りに対応していません。",
   v4XMediaUnavailable:
     "X から匿名リクエストに動画情報が返されませんでした。投稿の閲覧が制限されている、利用できない、または動画が含まれていない可能性があります。X で元の投稿をご確認ください。",
   v4Timeout:
@@ -229,6 +235,16 @@ export const jaUi: Record<
   sThemeDesc_sunset: "淡い杏色とオレンジの、温かく活気のある配色",
   sSelected: "選択中",
   sProxyHint: "NyaCatch が使用するプロキシアドレスを設定します。",
+  sYoutubeCookiesSection: "YouTube 解析用ログイン状態",
+  sYoutubeCookiesSectionHint:
+    "システム既定ブラウザーのログイン状態を使って解析できます。",
+  sYoutubeBrowserCookies: "既定ブラウザーの YouTube Cookie を使用",
+  sYoutubeBrowserCookiesHint:
+    "YouTube の解析とダウンロードにのみ使用します。有効にすると yt-dlp が既定ブラウザーの Cookie データベースを一時コピーし、正常終了後に削除します。NyaCatch は Cookie を保存・記録しません。読み取れない場合はブラウザーを完全に終了して再試行してください。",
+  sYoutubeCookiesConfirmTitle: "ブラウザー Cookie の読み取りを許可しますか？",
+  sYoutubeCookiesConfirmBody:
+    "yt-dlp は YouTube の解析とダウンロードのため、この端末で既定ブラウザーの Cookie データベースを一時コピーし、正常終了後に削除します。一時コピーには他のサイトの Cookie が含まれる場合があります。NyaCatch は保存・記録しません。強制終了すると削除されない場合があります。有効にしますか？",
+  sYoutubeCookiesEnable: "有効にして許可",
   sProxyScope:
     "NyaCatch 内だけに適用され、システムや他のアプリのプロキシ設定は変更しません。",
   sProxyAddressHint:

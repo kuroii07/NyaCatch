@@ -427,6 +427,21 @@ export default function SettingPage() {
       </Row>
     );
   }
+  function setYoutubeBrowserCookies(enabled: boolean) {
+    if (!enabled) {
+      void save({ youtubeBrowserCookies: false });
+      return;
+    }
+    modal.confirm({
+      title: t("sYoutubeCookiesConfirmTitle"),
+      content: t("sYoutubeCookiesConfirmBody"),
+      okText: t("sYoutubeCookiesEnable"),
+      cancelText: t("cancel"),
+      onOk: async () => {
+        await save({ youtubeBrowserCookies: true });
+      },
+    });
+  }
   function panel(id: Group, children: ReactNode) {
     return (
       <div
@@ -715,6 +730,26 @@ export default function SettingPage() {
                     "immersiveSniffingDescription",
                   )}
                   {toggle("privacy", "privacy", "privacyTooltip")}
+                </Section>
+              )}
+              {!isWeb && (
+                <Section
+                  title={t("sYoutubeCookiesSection")}
+                  hint={t("sYoutubeCookiesSectionHint")}
+                >
+                  <Row
+                    field="youtubeBrowserCookies"
+                    title={t("sYoutubeBrowserCookies")}
+                    hint={t("sYoutubeBrowserCookiesHint")}
+                  >
+                    <Switch
+                      id="setting-youtubeBrowserCookies"
+                      checked={settings.youtubeBrowserCookies}
+                      loading={saving}
+                      disabled={saving}
+                      onChange={setYoutubeBrowserCookies}
+                    />
+                  </Row>
                 </Section>
               )}
               {!isWeb && (

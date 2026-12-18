@@ -7,6 +7,12 @@ export const downloadTranslations = {
     v4Clear: "清空链接",
     v4Blocked: "来源平台暂时拒绝了请求，请稍后重试。",
     v4Login: "该资源可能需要登录或相应权限，当前使用匿名模式。",
+    v4YouTubeBotCheck:
+      "YouTube 拒绝了匿名解析请求。可在设置中启用默认浏览器登录态后重试；若已启用，请完全退出浏览器后再试。",
+    v4YouTubeCookiesLocked:
+      "暂时无法读取浏览器 Cookie 数据库。请完全退出默认浏览器后重试。",
+    v4YouTubeCookiesUnsupported:
+      "当前系统默认浏览器暂不支持 YouTube 登录态读取。",
     v4XMediaUnavailable:
       "X 没有向当前匿名请求返回视频信息。可能是内容受限、已不可用，或帖子本身不含视频；请在 X 中确认原帖。",
     v4Timeout: "解析超时，请检查网络后重试。",
@@ -104,6 +110,12 @@ export const downloadTranslations = {
     v4Blocked: "The source temporarily blocked this request. Try again later.",
     v4Login:
       "This resource may require sign-in or access rights. This build uses anonymous access.",
+    v4YouTubeBotCheck:
+      "YouTube rejected the anonymous request. Enable the default browser sign-in option in Settings and retry; if already enabled, fully quit the browser first.",
+    v4YouTubeCookiesLocked:
+      "The browser cookie database could not be read. Fully quit your default browser and retry.",
+    v4YouTubeCookiesUnsupported:
+      "The current system default browser is not supported for YouTube sign-in access.",
     v4XMediaUnavailable:
       "X returned no video information to this anonymous request. The post may be restricted, unavailable, or contain no video. Check the original post on X.",
     v4Timeout: "Parsing timed out. Check your connection and try again.",

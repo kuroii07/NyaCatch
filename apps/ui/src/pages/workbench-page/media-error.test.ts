@@ -27,6 +27,11 @@ test("network, source restrictions, unsupported media, and software failures are
     ["HTTP Error 429", "source-restriction", "v4Blocked"],
     ["HTTP Error 403", "source-restriction", "v4Login"],
     ["Login required", "source-restriction", "v4Login"],
+    [
+      "Sign in to confirm you're not a bot",
+      "source-restriction",
+      "v4YouTubeBotCheck",
+    ],
     ["Request timed out", "network", "v4Timeout"],
     ["Could not resolve DNS", "network", "v4NetworkError"],
     ["No formats found", "unsupported-media", "v4UnsupportedMedia"],
@@ -38,4 +43,21 @@ test("network, source restrictions, unsupported media, and software failures are
       key,
     );
   }
+});
+
+test("YouTube browser-cookie failures give actionable guidance", () => {
+  assert.equal(
+    mediaParseErrorKey(
+      "ERROR: Could not copy Chrome cookie database",
+      "https://youtube.com/watch?v=aqz-KE-bpKQ",
+    ),
+    "v4YouTubeCookiesLocked",
+  );
+  assert.equal(
+    mediaParseErrorKey(
+      "the system default browser is not supported for YouTube cookie access",
+      "https://youtube.com/watch?v=aqz-KE-bpKQ",
+    ),
+    "v4YouTubeCookiesUnsupported",
+  );
 });

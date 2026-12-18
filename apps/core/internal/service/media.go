@@ -18,6 +18,7 @@ import (
 	"caorushizi.cn/mediago/pkg/collection"
 	"caorushizi.cn/mediago/pkg/postmedia"
 	"caorushizi.cn/mediago/pkg/xmedia"
+	"caorushizi.cn/mediago/pkg/youtube"
 )
 
 type MediaPreview struct {
@@ -404,7 +405,11 @@ func (r *MediaResolver) extractMetadata(ctx context.Context, input, proxy string
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	args := append(postmedia.PluginArguments(filepath.Dir(r.Binary), input), MediaPreviewArguments(input, proxy)...)
+	cookieArgs, err := r.youtubeBrowserCookieArgs(input)
+	if err != nil {
+		return nil, err
+	}
+	args := append(postmedia.PluginArguments(filepath.Dir(r.Binary), input), MediaPreviewArguments(input, proxy, cookieArgs...)...)
 	command := exec.CommandContext(ctx, r.Binary, args...)
 	command.WaitDelay = time.Second
 	configureMediaCommand(command)
@@ -427,11 +432,27 @@ func (r *MediaResolver) extractMetadata(ctx context.Context, input, proxy string
 	return stdout.Bytes(), nil
 }
 
-func MediaPreviewArguments(input, proxy string) []string {
+func MediaPreviewArguments(input, proxy string, cookieArgs ...string) []string {
 	args := []string{"--ignore-config", "--dump-single-json", "--skip-download", "--no-playlist",
 		"--no-warnings", "--no-progress", "--socket-timeout", "15", "--retries", "0"}
 	if proxy != "" {
 		args = append(args, "--proxy", proxy)
 	}
+	args = append(args, cookieArgs...)
 	return append(args, "--", input)
+}
+
+func (r *MediaResolver) youtubeBrowserCookieArgs(source string) ([]string, error) {
+	if r.Config == nil {
+		return nil, nil
+	}
+	enabled, _ := r.Config.Get("youtubeBrowserCookies").(bool)
+	if !enabled {
+		return nil, nil
+	}
+	config, ok := r.Config.(interface{ GetYoutubeCookiesBrowser() string })
+	if !ok {
+		return youtube.CookieArgs(source, "")
+	}
+	return youtube.CookieArgs(source, config.GetYoutubeCookiesBrowser())
 }

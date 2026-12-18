@@ -288,6 +288,8 @@ export interface AppStore {
   proxy: string;
   // Whether to enable agent
   useProxy: boolean;
+  // Explicit opt-in to use the operating system browser cookies for YouTube.
+  youtubeBrowserCookies: boolean;
   // Delete the original file after downloading
   deleteSegments: boolean;
   // A new window opens the browser

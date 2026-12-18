@@ -4,8 +4,8 @@
   <p>下载素材，整理资源，处理音视频。</p>
   <p>基于 MediaGo 的 Windows 桌面工具，集成链接下载、网页素材提取与本地媒体处理。</p>
   <p>
-    <img src="https://img.shields.io/badge/source-0.30.0-F2CA46?labelColor=242A36" alt="源码 0.30.0" />
-    <img src="https://img.shields.io/badge/release-0.30.0-242A36" alt="公开正式版 0.30.0" />
+    <img src="https://img.shields.io/badge/source-0.30.1-F2CA46?labelColor=242A36" alt="源码 0.30.1" />
+    <img src="https://img.shields.io/badge/release-0.30.1-242A36" alt="公开正式版 0.30.1" />
     <img src="https://img.shields.io/badge/platform-Windows_11-242A36" alt="已在 Windows 11 验证" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/source_license-MIT-242A36" alt="源码 MIT 许可证" /></a>
   </p>
@@ -20,18 +20,18 @@
 
 ## 下载与安装
 
-**当前正式版为 `0.30.0`，提供 Windows x64 安装版和免安装版。**
+**当前正式版为 `0.30.1`，提供 Windows x64 安装版和免安装版。**
 
-本版优化导航、本地媒体工具、任务进度与批处理保护，减少慢封面造成的列表等待，修复首次翻页回退，并完善 Windows 取消任务的子进程清理。
+本版默认匿名解析；用户可在设置中明确开启默认浏览器 YouTube Cookie，为被机器人验证拦截的 YouTube 解析提供登录态通道。Cookie 数据库会被 yt-dlp 临时复制，正常结束后清理。同步更新 yt-dlp，并针对浏览器 Cookie 占用和 YouTube 机器人验证提供明确提示。
 
-- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.0/NyaCatch-0.30.0-windows-x64-setup.exe)：推荐日常使用，支持检查本仓库更新，安装前需确认。
-- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.0/NyaCatch-0.30.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
-- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.0)：包含 SHA256、第三方源码资料及已知限制。
+- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64-setup.exe)：推荐日常使用，可覆盖安装并保留数据。
+- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
+- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.1)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.30.0-windows-x64-setup.exe`，211,760,696 字节（约 202.0 MiB）。SHA256：
+安装器：`NyaCatch-0.30.1-windows-x64-setup.exe`，220,926,326 字节（约 210.6 MiB）。SHA256：
 
 ```text
-059e47c7a636e5ff814f378edec2210c268546e6fce5715e5d5057a3869822ce
+99d9d13b3621a48a4682529bcd1d00ad6a311109ef3191453cc87834b35fb73c
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -92,6 +92,8 @@
 </details>
 
 ## 版本更新
+
+- **0.30.1 正式版** 增加默认关闭的 YouTube 默认浏览器 Cookie 选项，覆盖解析、下载和播放列表；Cookie 仅在用户明确开启后读取并临时处理。更新 yt-dlp 至 2026.12.12，修正 YouTube 机器人验证与浏览器 Cookie 读取失败提示。数据目录与网页登录会话沿用 0.30.0。
 
 - **0.30.0 快捷方式修订** 修正正式版窗口标题，并在安装完成页提供创建桌面快捷方式和立即运行选项；桌面与开始菜单使用中文“喵拾”。已装同版本的用户需手动重新下载安装。
 

@@ -49,3 +49,27 @@ func TestWorkbenchSingleItemDoesNotDownloadPlaylist(t *testing.T) {
 		t.Fatal("legacy advanced playlist behavior changed")
 	}
 }
+
+type youtubeCookieConfig struct {
+	enabled bool
+}
+
+func (c youtubeCookieConfig) GetYoutubeBrowserCookies() bool { return c.enabled }
+func (youtubeCookieConfig) GetYoutubeCookiesBrowser() string { return "chrome" }
+
+func TestYoutubeBrowserCookieAccessRequiresExplicitOptIn(t *testing.T) {
+	d := &DownloaderSvc{cfg: youtubeCookieConfig{}}
+	args, err := d.youtubeBrowserCookieArgs("https://www.youtube.com/watch?v=aqz-KE-bpKQ")
+	if err != nil || len(args) != 0 {
+		t.Fatalf("default downloader must stay anonymous: %v, %v", args, err)
+	}
+	d.cfg = youtubeCookieConfig{enabled: true}
+	args, err = d.youtubeBrowserCookieArgs("https://www.youtube.com/shorts/aqz-KE-bpKQ")
+	if err != nil || len(args) != 2 || args[0] != "--cookies-from-browser" || args[1] != "chrome" {
+		t.Fatalf("explicit YouTube opt-in was not applied: %v, %v", args, err)
+	}
+	args, err = d.youtubeBrowserCookieArgs("https://example.com/watch")
+	if err != nil || len(args) != 0 {
+		t.Fatalf("browser cookies leaked to a non-YouTube URL: %v, %v", args, err)
+	}
+}

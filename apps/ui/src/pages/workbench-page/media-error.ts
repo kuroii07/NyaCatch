@@ -112,6 +112,20 @@ export function mediaParseErrorKey(
   );
   if (isX && /No video could be found in this tweet/i.test(message))
     return "v4XMediaUnavailable";
+  if (/confirm you(?:'|’)re not a bot|not a bot/i.test(message))
+    return "v4YouTubeBotCheck";
+  if (
+    /could not copy .*cookie database|failed to copy .*cookie database/i.test(
+      message,
+    )
+  )
+    return "v4YouTubeCookiesLocked";
+  if (
+    /system default browser is not supported for youtube cookie access/i.test(
+      message,
+    )
+  )
+    return "v4YouTubeCookiesUnsupported";
   switch (classifyMediaError(message)) {
     case "source-restriction":
       return /412|429|rate.limit/i.test(message) ? "v4Blocked" : "v4Login";

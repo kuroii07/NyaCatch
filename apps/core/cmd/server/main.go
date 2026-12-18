@@ -19,6 +19,7 @@ import (
 	"caorushizi.cn/mediago/internal/logger"
 	"caorushizi.cn/mediago/internal/tasklog"
 	"caorushizi.cn/mediago/pkg/conf"
+	"caorushizi.cn/mediago/pkg/youtube"
 	"github.com/gin-gonic/gin"
 )
 
@@ -51,23 +52,25 @@ import (
 
 // AppConfig stores all startup configuration options (passed via command-line flags or environment variables).
 type AppConfig struct {
-	DesktopOrigins bool   `json:"desktop_origins"`
-	GinMode        string `json:"gin_mode"`
-	Host           string `json:"host"`
-	Port           string `json:"port"`
-	LogLevel       string `json:"log_level"`
-	LogDir         string `json:"log_dir"`
-	SchemaPath     string `json:"schema_path"`
-	DepsDir        string `json:"deps_dir"`
-	MaxRunner      int    `json:"max_runner"`
-	LocalDir       string `json:"local_dir"`
-	DeleteSegments bool   `json:"delete_segments"`
-	Proxy          string `json:"proxy"`
-	UseProxy       bool   `json:"use_proxy"`
-	DBPath         string `json:"db_path"`
-	ConfigDir      string `json:"config_dir"`
-	EnableAuth     bool   `json:"enable_auth"`
-	StaticDir      string `json:"static_dir"`
+	DesktopOrigins        bool   `json:"desktop_origins"`
+	GinMode               string `json:"gin_mode"`
+	Host                  string `json:"host"`
+	Port                  string `json:"port"`
+	LogLevel              string `json:"log_level"`
+	LogDir                string `json:"log_dir"`
+	SchemaPath            string `json:"schema_path"`
+	DepsDir               string `json:"deps_dir"`
+	MaxRunner             int    `json:"max_runner"`
+	LocalDir              string `json:"local_dir"`
+	DeleteSegments        bool   `json:"delete_segments"`
+	Proxy                 string `json:"proxy"`
+	UseProxy              bool   `json:"use_proxy"`
+	YoutubeBrowserCookies bool   `json:"youtube_browser_cookies"`
+	YoutubeCookiesBrowser string `json:"-"`
+	DBPath                string `json:"db_path"`
+	ConfigDir             string `json:"config_dir"`
+	EnableAuth            bool   `json:"enable_auth"`
+	StaticDir             string `json:"static_dir"`
 }
 
 func (c *AppConfig) GetLocalDir() string {
@@ -86,6 +89,14 @@ func (c *AppConfig) GetUseProxy() bool {
 	return c.UseProxy
 }
 
+func (c *AppConfig) GetYoutubeBrowserCookies() bool {
+	return c.YoutubeBrowserCookies
+}
+
+func (c *AppConfig) GetYoutubeCookiesBrowser() string {
+	return c.YoutubeCookiesBrowser
+}
+
 func (c *AppConfig) SetLocalDir(dir string) {
 	c.LocalDir = dir
 }
@@ -100,6 +111,10 @@ func (c *AppConfig) SetProxy(proxy string) {
 
 func (c *AppConfig) SetUseProxy(useProxy bool) {
 	c.UseProxy = useProxy
+}
+
+func (c *AppConfig) SetYoutubeBrowserCookies(enabled bool) {
+	c.YoutubeBrowserCookies = enabled
 }
 
 // getSystemDownloadsDir returns the system downloads directory.
@@ -236,6 +251,12 @@ func main() {
 			logger.Infof("useProxy updated to %v via config change", v)
 		}
 	})
+	appStore.OnDidChange("youtubeBrowserCookies", func(newVal, oldVal any) {
+		if v, ok := newVal.(bool); ok {
+			cfg.SetYoutubeBrowserCookies(v)
+			logger.Infof("youtubeBrowserCookies updated to %v via config change", v)
+		}
+	})
 	appStore.OnDidChange("deleteSegments", func(newVal, oldVal any) {
 		if v, ok := newVal.(bool); ok {
 			cfg.SetDeleteSegments(v)
@@ -310,6 +331,7 @@ func syncAppStoreToCfg(store *conf.Conf[AppStore], cfg *AppConfig) {
 	}
 	cfg.Proxy = s.Proxy
 	cfg.UseProxy = s.UseProxy
+	cfg.YoutubeBrowserCookies = s.YoutubeBrowserCookies
 	cfg.DeleteSegments = s.DeleteSegments
 	if s.MaxRunner > 0 {
 		cfg.MaxRunner = s.MaxRunner
@@ -320,19 +342,20 @@ func syncAppStoreToCfg(store *conf.Conf[AppStore], cfg *AppConfig) {
 func initConfig() *AppConfig {
 	// Default configuration
 	cfg := &AppConfig{
-		GinMode:        "release",
-		Host:           "0.0.0.0",
-		Port:           "8080",
-		LogLevel:       "info",
-		LogDir:         "./logs",
-		SchemaPath:     "", // computed later
-		DepsDir:        "",
-		MaxRunner:      2,
-		LocalDir:       "./downloads",
-		DeleteSegments: true,
-		Proxy:          "",
-		UseProxy:       false,
-		ConfigDir:      "",
+		GinMode:               "release",
+		Host:                  "0.0.0.0",
+		Port:                  "8080",
+		LogLevel:              "info",
+		LogDir:                "./logs",
+		SchemaPath:            "", // computed later
+		DepsDir:               "",
+		MaxRunner:             2,
+		LocalDir:              "./downloads",
+		DeleteSegments:        true,
+		Proxy:                 "",
+		UseProxy:              false,
+		YoutubeCookiesBrowser: youtube.DefaultBrowser(),
+		ConfigDir:             "",
 	}
 
 	// 1. Define command-line flags

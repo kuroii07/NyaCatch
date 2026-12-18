@@ -10,6 +10,7 @@ const initialState: AppStore = {
   promptTone: true,
   proxy: "",
   useProxy: false,
+  youtubeBrowserCookies: false,
   deleteSegments: true,
   openInNewWindow: false,
   theme: AppTheme.System,

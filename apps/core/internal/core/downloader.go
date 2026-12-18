@@ -12,6 +12,7 @@ import (
 	"caorushizi.cn/mediago/internal/core/parser"
 	"caorushizi.cn/mediago/internal/core/schema"
 	"caorushizi.cn/mediago/internal/logger"
+	"caorushizi.cn/mediago/pkg/youtube"
 	"go.uber.org/zap"
 )
 
@@ -42,6 +43,17 @@ func NewDownloader(binMap map[DownloadType]string, runner Runner, schemas schema
 
 func (d *DownloaderSvc) Config() interface{} {
 	return d.cfg
+}
+
+func (d *DownloaderSvc) youtubeBrowserCookieArgs(source string) ([]string, error) {
+	cfg, ok := d.cfg.(interface {
+		GetYoutubeBrowserCookies() bool
+		GetYoutubeCookiesBrowser() string
+	})
+	if !ok || !cfg.GetYoutubeBrowserCookies() {
+		return nil, nil
+	}
+	return youtube.CookieArgs(source, cfg.GetYoutubeCookiesBrowser())
 }
 
 // buildArgs builds command-line arguments from a Schema
@@ -253,6 +265,23 @@ func (d *DownloaderSvc) Download(ctx context.Context, p DownloadParams, cb Callb
 
 	// build command-line arguments
 	args := d.buildArgs(p, schema)
+	cookieArgs, cookieErr := d.youtubeBrowserCookieArgs(p.URL)
+	if cookieErr != nil {
+		return cookieErr
+	}
+	if len(cookieArgs) > 0 {
+		urlIndex := -1
+		for i := len(args) - 1; i >= 0; i-- {
+			if args[i] == p.URL {
+				urlIndex = i
+				break
+			}
+		}
+		if urlIndex < 0 {
+			return errors.New("YouTube source URL missing from downloader arguments")
+		}
+		args = append(args[:urlIndex], append(cookieArgs, args[urlIndex:]...)...)
+	}
 	logger.Debug("Command arguments built",
 		zap.String("id", string(p.ID)),
 		zap.Strings("args", args))

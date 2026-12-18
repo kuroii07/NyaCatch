@@ -64,16 +64,21 @@ func (r *MediaResolver) ResolveCollectionEntry(ctx context.Context, source strin
 	result.Collection = s
 	return result, nil
 }
-func CollectionArguments(source, proxy string, page int) []string {
+func CollectionArguments(source, proxy string, page int, cookieArgs ...string) []string {
 	start := (page-1)*collection.PageSize + 1
 	args := []string{"--ignore-config", "--no-cache-dir", "--dump-single-json", "--skip-download", "--flat-playlist", "--yes-playlist", "--no-warnings", "--no-progress", "--socket-timeout", "15", "--retries", "0", "--playlist-start", strconv.Itoa(start), "--playlist-end", strconv.Itoa(start + collection.PageSize)}
 	if proxy != "" {
 		args = append(args, "--proxy", proxy)
 	}
+	args = append(args, cookieArgs...)
 	return append(args, "--", source)
 }
 func (r *MediaResolver) youtubeCollection(ctx context.Context, source string, page int) (*collection.Page, error) {
-	command := exec.CommandContext(ctx, r.Binary, CollectionArguments(source, r.collectionProxy(), page)...)
+	cookieArgs, err := r.youtubeBrowserCookieArgs(source)
+	if err != nil {
+		return nil, err
+	}
+	command := exec.CommandContext(ctx, r.Binary, CollectionArguments(source, r.collectionProxy(), page, cookieArgs...)...)
 	configureMediaCommand(command)
 	command.WaitDelay = time.Second
 	stdout := &cappedOutput{limit: 4 * 1024 * 1024}

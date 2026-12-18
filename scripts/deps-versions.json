@@ -76,7 +76,7 @@
   },
   "yt-dlp": {
     "repo": "yt-dlp/yt-dlp",
-    "version": "2026.10.21",
+    "version": "2026.12.12",
     "assets": {
       "darwin-x64": "yt-dlp_macos",
       "darwin-arm64": "yt-dlp_macos",
