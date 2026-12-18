@@ -28,10 +28,10 @@
 - [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.0/NyaCatch-0.30.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
 - [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.0)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.30.0-windows-x64-setup.exe`，211,764,988 字节（约 202.0 MiB）。SHA256：
+安装器：`NyaCatch-0.30.0-windows-x64-setup.exe`，211,765,181 字节（约 202.0 MiB）。SHA256：
 
 ```text
-652e2ceed0eb0533a1086c2f7e07ebe1c013ad5c5137d198b9b9d561650ceac8
+8d207e4a489af9aede4213fc3bd5a97a01468187ded364aac58106335c504f8e
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -92,6 +92,8 @@
 </details>
 
 ## 版本更新
+
+- **0.30.0 快捷方式修订** 安装器创建中文“喵拾”桌面和开始菜单入口，重新运行可补建桌面快捷方式。已装同版本的用户需手动重新下载安装。
 
 - **0.30.0 正式版** 优化任务交互、本地工具参数区、慢封面加载与大批量列表翻页，完善异常提交保护。[版本说明](docs/nyacatch/0.30.0.md)
 

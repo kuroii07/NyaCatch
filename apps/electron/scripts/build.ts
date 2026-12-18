@@ -176,8 +176,10 @@ function getReleaseConfig(): Configuration {
       oneClick: false,
       allowElevation: true,
       allowToChangeInstallationDirectory: true,
-      createDesktopShortcut: false,
+      // Reinstallation must restore the shortcut omitted by the original 0.30.0 installer.
+      createDesktopShortcut: "always",
       createStartMenuShortcut: true,
+      shortcutName: "喵拾",
       runAfterFinish: false,
       deleteAppDataOnUninstall: false,
     },
