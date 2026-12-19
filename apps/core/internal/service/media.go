@@ -212,11 +212,12 @@ func ParseMediaPreview(reader io.Reader, source string) (*MediaPreview, error) {
 }
 
 type MediaResolver struct {
-	Binary  string
-	Config  interface{ Get(string) any }
-	extract func(context.Context, string, string) ([]byte, error)
-	public  func(context.Context, string, string, string) ([]byte, error)
-	probe   func(context.Context, playbackTrack) (rawMediaFormat, error)
+	Binary                 string
+	Config                 interface{ Get(string) any }
+	YoutubeCookieCachePath string
+	extract                func(context.Context, string, string) ([]byte, error)
+	public                 func(context.Context, string, string, string) ([]byte, error)
+	probe                  func(context.Context, playbackTrack) (rawMediaFormat, error)
 }
 
 func NewMediaResolver(binDir string) *MediaResolver {
@@ -405,11 +406,13 @@ func (r *MediaResolver) extractMetadata(ctx context.Context, input, proxy string
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cookieArgs, err := r.youtubeBrowserCookieArgs(input)
+	cookieSession, err := r.youtubeBrowserCookieSession(input)
 	if err != nil {
 		return nil, err
 	}
-	args := append(postmedia.PluginArguments(filepath.Dir(r.Binary), input), MediaPreviewArguments(input, proxy, cookieArgs...)...)
+	cookieSuccess := false
+	defer func() { _ = cookieSession.Finalize(cookieSuccess) }()
+	args := append(postmedia.PluginArguments(filepath.Dir(r.Binary), input), MediaPreviewArguments(input, proxy, cookieSession.Args()...)...)
 	command := exec.CommandContext(ctx, r.Binary, args...)
 	command.WaitDelay = time.Second
 	configureMediaCommand(command)
@@ -426,6 +429,7 @@ func (r *MediaResolver) extractMetadata(ctx context.Context, input, proxy string
 		}
 		return nil, fmt.Errorf("media extraction failed: %s", detail)
 	}
+	cookieSuccess = true
 	if stdout.overflow {
 		return nil, errors.New("media metadata exceeds the preview size limit")
 	}
@@ -443,16 +447,33 @@ func MediaPreviewArguments(input, proxy string, cookieArgs ...string) []string {
 }
 
 func (r *MediaResolver) youtubeBrowserCookieArgs(source string) ([]string, error) {
+	session, err := r.youtubeBrowserCookieSession(source)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = session.Finalize(false) }()
+	return session.Args(), nil
+}
+
+func (r *MediaResolver) youtubeBrowserCookieSession(source string) (*youtube.CookieSession, error) {
 	if r.Config == nil {
-		return nil, nil
+		return youtube.NoopCookieSession(), nil
 	}
 	enabled, _ := r.Config.Get("youtubeBrowserCookies").(bool)
 	if !enabled {
-		return nil, nil
+		return youtube.NoopCookieSession(), nil
 	}
-	config, ok := r.Config.(interface{ GetYoutubeCookiesBrowser() string })
-	if !ok {
-		return youtube.CookieArgs(source, "")
+	browser := youtube.DefaultBrowser()
+	if config, ok := r.Config.(interface{ GetYoutubeCookiesBrowser() string }); ok {
+		browser = config.GetYoutubeCookiesBrowser()
 	}
-	return youtube.CookieArgs(source, config.GetYoutubeCookiesBrowser())
+	cachePath := r.YoutubeCookieCachePath
+	if pathConfig, ok := r.Config.(interface{ GetYoutubeCookiesPath() string }); ok {
+		cachePath = pathConfig.GetYoutubeCookiesPath()
+	}
+	return youtube.PrepareCookieSession(source, browser, cachePath)
+}
+
+func (r *MediaResolver) ClearYouTubeCookieCache() error {
+	return youtube.ClearCachedCookies(r.YoutubeCookieCachePath)
 }

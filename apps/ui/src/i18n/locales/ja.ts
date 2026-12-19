@@ -86,7 +86,7 @@ export const jaUi: Record<
   v4YouTubeBotCheck:
     "YouTube が匿名リクエストを拒否しました。設定で既定ブラウザーのログイン状態を有効にして再試行してください。有効済みの場合はブラウザーを完全に終了してください。",
   v4YouTubeCookiesLocked:
-    "ブラウザーの Cookie データベースを読み取れません。既定ブラウザーを完全に終了して再試行してください。",
+    "初回同期または YouTube ログイン状態の更新時にブラウザーの Cookie データベースを読み取れませんでした。既定ブラウザーを完全に終了して再試行してください。キャッシュ後の解析ではブラウザーを終了する必要はありません。",
   v4YouTubeCookiesUnsupported:
     "現在のシステム既定ブラウザーは YouTube ログイン状態の読み取りに対応していません。",
   v4XMediaUnavailable:
@@ -240,11 +240,17 @@ export const jaUi: Record<
     "システム既定ブラウザーのログイン状態を使って解析できます。",
   sYoutubeBrowserCookies: "既定ブラウザーの YouTube Cookie を使用",
   sYoutubeBrowserCookiesHint:
-    "YouTube の解析とダウンロードにのみ使用します。有効にすると yt-dlp が既定ブラウザーの Cookie データベースを一時コピーし、正常終了後に削除します。NyaCatch は Cookie を保存・記録しません。読み取れない場合はブラウザーを完全に終了して再試行してください。",
+    "YouTube の解析とダウンロードにのみ使用します。初回同期または手動更新時だけ既定ブラウザーを読み取り、YouTube/Google ドメインだけをキャッシュします。以降の解析ではブラウザーを読み取りません。初回同期に失敗した場合はブラウザーを完全に終了して再試行してください。",
   sYoutubeCookiesConfirmTitle: "ブラウザー Cookie の読み取りを許可しますか？",
   sYoutubeCookiesConfirmBody:
-    "yt-dlp は YouTube の解析とダウンロードのため、この端末で既定ブラウザーの Cookie データベースを一時コピーし、正常終了後に削除します。一時コピーには他のサイトの Cookie が含まれる場合があります。NyaCatch は保存・記録しません。強制終了すると削除されない場合があります。有効にしますか？",
+    "初回同期では yt-dlp が既定ブラウザーの Cookie を読み取り、NyaCatch は YouTube/Google ドメインだけを含むログイン状態キャッシュを保存して、以後の YouTube 解析とダウンロードに使用します。強制終了すると初回同期が中断される場合があります。有効にしますか？",
   sYoutubeCookiesEnable: "有効にして許可",
+  sYoutubeCookiesRefresh: "ログイン状態を再同期",
+  sYoutubeCookiesRefreshTitle: "YouTube のログイン状態を再同期しますか？",
+  sYoutubeCookiesRefreshBody:
+    "NyaCatch に保存されている YouTube のログイン状態キャッシュを削除します。次回の YouTube 解析で既定ブラウザーから再同期します。ブラウザーが起動中の場合は、一度完全に終了する必要があります。",
+  sYoutubeCookiesRefreshSuccess:
+    "キャッシュを削除しました。次回の解析で再同期します。",
   sProxyScope:
     "NyaCatch 内だけに適用され、システムや他のアプリのプロキシ設定は変更しません。",
   sProxyAddressHint:

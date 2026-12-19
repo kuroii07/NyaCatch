@@ -88,7 +88,7 @@ func New(queue *core.TaskQueue, logs *tasklog.Manager, database *db.Database, co
 		return lang
 	}))
 
-	mediaHandler := handler.NewMediaHandler(opt.MediaBinDir, confStore)
+	mediaHandler := handler.NewMediaHandler(opt.MediaBinDir, confStore, opt.EnvPaths.ConfigDir)
 	// Media elements cannot attach the API key. Only a random, short-lived
 	// playback capability created by the authenticated POST can access these tracks.
 	engine.GET("/api/media/playback/:session/:track", mediaHandler.StreamPlayback)

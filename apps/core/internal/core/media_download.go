@@ -157,11 +157,13 @@ func (d *DownloaderSvc) downloadMedia(ctx context.Context, p DownloadParams, cb 
 		}
 		p.URL = refreshed
 	}
-	cookieArgs, err := d.youtubeBrowserCookieArgs(p.URL)
+	cookieSession, err := d.youtubeBrowserCookieSession(p.URL)
 	if err != nil {
 		return err
 	}
-	args, err := BuildMediaArguments(p, filepath.Dir(bin), reportPath, proxy, cookieArgs...)
+	cookieSuccess := false
+	defer func() { _ = cookieSession.Finalize(cookieSuccess) }()
+	args, err := BuildMediaArguments(p, filepath.Dir(bin), reportPath, proxy, cookieSession.Args()...)
 	if err != nil {
 		return err
 	}
@@ -261,6 +263,7 @@ func (d *DownloaderSvc) downloadMedia(ctx context.Context, p DownloadParams, cb 
 	if err != nil {
 		return err
 	}
+	cookieSuccess = true
 	data, err := os.ReadFile(reportPath)
 	if err != nil {
 		return err

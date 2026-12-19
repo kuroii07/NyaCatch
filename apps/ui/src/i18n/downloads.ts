@@ -10,7 +10,7 @@ export const downloadTranslations = {
     v4YouTubeBotCheck:
       "YouTube 拒绝了匿名解析请求。可在设置中启用默认浏览器登录态后重试；若已启用，请完全退出浏览器后再试。",
     v4YouTubeCookiesLocked:
-      "暂时无法读取浏览器 Cookie 数据库。请完全退出默认浏览器后重试。",
+      "首次同步或刷新 YouTube 登录态时无法读取浏览器 Cookie 数据库。请完全退出默认浏览器后重试；缓存完成后，后续解析无需关闭浏览器。",
     v4YouTubeCookiesUnsupported:
       "当前系统默认浏览器暂不支持 YouTube 登录态读取。",
     v4XMediaUnavailable:
@@ -113,7 +113,7 @@ export const downloadTranslations = {
     v4YouTubeBotCheck:
       "YouTube rejected the anonymous request. Enable the default browser sign-in option in Settings and retry; if already enabled, fully quit the browser first.",
     v4YouTubeCookiesLocked:
-      "The browser cookie database could not be read. Fully quit your default browser and retry.",
+      "The browser cookie database could not be read during the first sync or a refresh. Fully quit your default browser and retry; later parses will not need the browser to close.",
     v4YouTubeCookiesUnsupported:
       "The current system default browser is not supported for YouTube sign-in access.",
     v4XMediaUnavailable:

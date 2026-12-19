@@ -86,7 +86,7 @@ export const koUi: Record<
   v4YouTubeBotCheck:
     "YouTube가 익명 요청을 거부했습니다. 설정에서 기본 브라우저 로그인 상태 사용을 켜고 다시 시도하세요. 이미 켰다면 브라우저를 완전히 종료하세요.",
   v4YouTubeCookiesLocked:
-    "브라우저 쿠키 데이터베이스를 읽을 수 없습니다. 기본 브라우저를 완전히 종료한 뒤 다시 시도하세요.",
+    "처음 동기화하거나 YouTube 로그인 상태를 새로 고칠 때 브라우저 쿠키 데이터베이스를 읽을 수 없습니다. 기본 브라우저를 완전히 종료한 뒤 다시 시도하세요. 캐시가 만들어진 후에는 브라우저를 종료하지 않아도 됩니다.",
   v4YouTubeCookiesUnsupported:
     "현재 시스템 기본 브라우저는 YouTube 로그인 상태 읽기를 지원하지 않습니다.",
   v4XMediaUnavailable:
@@ -232,11 +232,17 @@ export const koUi: Record<
     "시스템 기본 브라우저 로그인 상태를 사용해 분석할 수 있습니다.",
   sYoutubeBrowserCookies: "기본 브라우저의 YouTube 쿠키 사용",
   sYoutubeBrowserCookiesHint:
-    "YouTube 분석 및 다운로드에만 사용됩니다. 켜면 yt-dlp가 기본 브라우저 쿠키 데이터베이스를 임시 복사하고 정상 종료 후 정리합니다. NyaCatch는 쿠키를 장기 저장하거나 기록하지 않습니다. 읽기에 실패하면 브라우저를 완전히 종료한 뒤 다시 시도하세요.",
+    "YouTube 분석 및 다운로드에만 사용됩니다. 처음 동기화하거나 수동 새로 고침할 때만 기본 브라우저를 읽고 YouTube/Google 도메인만 캐시합니다. 이후 분석에서는 브라우저를 읽지 않습니다. 처음 동기화에 실패하면 브라우저를 완전히 종료한 뒤 다시 시도하세요.",
   sYoutubeCookiesConfirmTitle: "브라우저 쿠키 읽기를 허용할까요?",
   sYoutubeCookiesConfirmBody:
-    "yt-dlp는 YouTube 분석 및 다운로드를 위해 기본 브라우저 쿠키 데이터베이스를 이 기기에 임시 복사하고 정상 종료 후 정리합니다. 임시 사본에는 다른 사이트 쿠키가 포함될 수 있습니다. NyaCatch는 장기 저장하거나 기록하지 않습니다. 강제 종료 시 정리가 중단될 수 있습니다. 켤까요?",
+    "처음 동기화할 때 yt-dlp가 기본 브라우저 쿠키를 읽고, NyaCatch는 이후 YouTube 분석과 다운로드에 사용할 YouTube/Google 도메인만 포함한 로그인 상태 캐시를 저장합니다. 강제 종료하면 처음 동기화가 중단될 수 있습니다. 켤까요?",
   sYoutubeCookiesEnable: "켜고 허용",
+  sYoutubeCookiesRefresh: "로그인 상태 다시 동기화",
+  sYoutubeCookiesRefreshTitle: "YouTube 로그인 상태를 다시 동기화할까요?",
+  sYoutubeCookiesRefreshBody:
+    "NyaCatch에 저장된 YouTube 로그인 상태 캐시를 지웁니다. 다음 YouTube 분석에서 기본 브라우저를 다시 읽습니다. 브라우저가 실행 중이면 한 번 완전히 종료해야 할 수 있습니다.",
+  sYoutubeCookiesRefreshSuccess:
+    "캐시를 지웠습니다. 다음 분석에서 다시 동기화합니다.",
   sProxyScope:
     "NyaCatch 내부에만 적용되며 시스템이나 다른 앱의 프록시 설정은 바꾸지 않습니다.",
   sProxyAddressHint:

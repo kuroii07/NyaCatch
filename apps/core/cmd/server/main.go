@@ -97,6 +97,10 @@ func (c *AppConfig) GetYoutubeCookiesBrowser() string {
 	return c.YoutubeCookiesBrowser
 }
 
+func (c *AppConfig) GetYoutubeCookiesPath() string {
+	return youtube.CookieCachePath(c.ConfigDir)
+}
+
 func (c *AppConfig) SetLocalDir(dir string) {
 	c.LocalDir = dir
 }
@@ -115,6 +119,9 @@ func (c *AppConfig) SetUseProxy(useProxy bool) {
 
 func (c *AppConfig) SetYoutubeBrowserCookies(enabled bool) {
 	c.YoutubeBrowserCookies = enabled
+	if !enabled {
+		_ = youtube.ClearCachedCookies(c.GetYoutubeCookiesPath())
+	}
 }
 
 // getSystemDownloadsDir returns the system downloads directory.
@@ -332,6 +339,9 @@ func syncAppStoreToCfg(store *conf.Conf[AppStore], cfg *AppConfig) {
 	cfg.Proxy = s.Proxy
 	cfg.UseProxy = s.UseProxy
 	cfg.YoutubeBrowserCookies = s.YoutubeBrowserCookies
+	if !s.YoutubeBrowserCookies {
+		_ = youtube.ClearCachedCookies(cfg.GetYoutubeCookiesPath())
+	}
 	cfg.DeleteSegments = s.DeleteSegments
 	if s.MaxRunner > 0 {
 		cfg.MaxRunner = s.MaxRunner

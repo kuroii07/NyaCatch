@@ -74,11 +74,13 @@ func CollectionArguments(source, proxy string, page int, cookieArgs ...string) [
 	return append(args, "--", source)
 }
 func (r *MediaResolver) youtubeCollection(ctx context.Context, source string, page int) (*collection.Page, error) {
-	cookieArgs, err := r.youtubeBrowserCookieArgs(source)
+	cookieSession, err := r.youtubeBrowserCookieSession(source)
 	if err != nil {
 		return nil, err
 	}
-	command := exec.CommandContext(ctx, r.Binary, CollectionArguments(source, r.collectionProxy(), page, cookieArgs...)...)
+	cookieSuccess := false
+	defer func() { _ = cookieSession.Finalize(cookieSuccess) }()
+	command := exec.CommandContext(ctx, r.Binary, CollectionArguments(source, r.collectionProxy(), page, cookieSession.Args()...)...)
 	configureMediaCommand(command)
 	command.WaitDelay = time.Second
 	stdout := &cappedOutput{limit: 4 * 1024 * 1024}
@@ -93,6 +95,7 @@ func (r *MediaResolver) youtubeCollection(ctx context.Context, source string, pa
 	if stdout.overflow {
 		return nil, errors.New("collection metadata exceeds limit")
 	}
+	cookieSuccess = true
 	return ParseYouTubeCollection(stdout.Bytes(), source, page)
 }
 func ParseYouTubeCollection(data []byte, source string, page int) (*collection.Page, error) {

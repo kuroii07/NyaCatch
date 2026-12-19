@@ -80,7 +80,7 @@ export const zhTWUi: Record<
   v4YouTubeBotCheck:
     "YouTube 拒絕了匿名解析請求。可在設定中啟用預設瀏覽器登入狀態後重試；若已啟用，請先完全結束瀏覽器。",
   v4YouTubeCookiesLocked:
-    "目前無法讀取瀏覽器 Cookie 資料庫。請完全結束預設瀏覽器後重試。",
+    "首次同步或重新整理 YouTube 登入狀態時無法讀取瀏覽器 Cookie 資料庫。請完全結束預設瀏覽器後重試；完成快取後，之後解析不需要關閉瀏覽器。",
   v4YouTubeCookiesUnsupported:
     "目前的系統預設瀏覽器暫不支援讀取 YouTube 登入狀態。",
   v4XMediaUnavailable:
@@ -217,11 +217,16 @@ export const zhTWUi: Record<
     "可選擇使用系統預設瀏覽器的登入狀態解析 YouTube。",
   sYoutubeBrowserCookies: "使用預設瀏覽器的 YouTube Cookie",
   sYoutubeBrowserCookiesHint:
-    "僅用於 YouTube 解析與下載。啟用時 yt-dlp 會暫存預設瀏覽器的 Cookie 資料庫以讀取登入狀態，正常結束後清理；喵拾不會長期保存或記錄 Cookie。若讀取失敗，請完全結束瀏覽器後重試。",
+    "僅用於 YouTube 解析與下載。首次同步或手動重新整理時讀取預設瀏覽器 Cookie，並在喵拾資料夾保存只含 YouTube/Google 網域的登入狀態快取；之後解析不再讀取瀏覽器。首次同步失敗時，請完全結束瀏覽器後重試。",
   sYoutubeCookiesConfirmTitle: "允許讀取預設瀏覽器 Cookie？",
   sYoutubeCookiesConfirmBody:
-    "yt-dlp 會在本機暫時複製預設瀏覽器的 Cookie 資料庫，用於 YouTube 解析與下載，正常結束後會清理。暫存副本可能包含其他網站的 Cookie；喵拾不會長期保存或記錄。強制結束程式可能中斷清理。要啟用嗎？",
+    "首次同步時，yt-dlp 會讀取預設瀏覽器 Cookie，喵拾會在本機保存只含 YouTube/Google 網域的登入狀態快取，供之後的 YouTube 解析與下載使用。強制結束程式可能中斷首次同步。要啟用嗎？",
   sYoutubeCookiesEnable: "啟用並允許",
+  sYoutubeCookiesRefresh: "重新同步登入狀態",
+  sYoutubeCookiesRefreshTitle: "要重新同步 YouTube 登入狀態嗎？",
+  sYoutubeCookiesRefreshBody:
+    "這會清除喵拾目前保存的 YouTube 登入狀態快取。下次解析 YouTube 時會重新讀取預設瀏覽器；若瀏覽器仍在執行，可能需要先完全結束一次。",
+  sYoutubeCookiesRefreshSuccess: "快取已清除，下次解析時會重新同步。",
   sProxyScope: "僅套用於喵拾，不修改系統或其他軟體的代理設定。",
   sProxyAddressHint:
     "支援 http://、https://、socks5:// 與 socks5h:// 位址；留空表示尚未設定。",

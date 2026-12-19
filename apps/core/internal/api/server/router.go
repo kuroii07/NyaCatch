@@ -43,6 +43,7 @@ func (s *Server) registerRoutes() {
 		api.GET("/env", s.utilHandler.GetEnvPaths)
 		api.POST("/media/preview", s.mediaHandler.Preview)
 		api.POST("/media/collection", s.mediaHandler.Collection)
+		api.POST("/media/youtube-cookies/clear", s.mediaHandler.ClearYouTubeCookies)
 		api.POST("/media/playback", s.mediaHandler.CreatePlayback)
 		api.DELETE("/media/playback/:session", s.mediaHandler.RemovePlayback)
 	}

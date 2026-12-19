@@ -22,16 +22,16 @@
 
 **当前正式版为 `0.30.1`，提供 Windows x64 安装版和免安装版。**
 
-本版默认匿名解析；用户可在设置中明确开启默认浏览器 YouTube Cookie，为被机器人验证拦截的 YouTube 解析提供登录态通道。Cookie 数据库会被 yt-dlp 临时复制，正常结束后清理。同步更新 yt-dlp，并针对浏览器 Cookie 占用和 YouTube 机器人验证提供明确提示。
+本版默认匿名解析；用户可在设置中明确开启默认浏览器 YouTube Cookie，为被机器人验证拦截的 YouTube 解析提供登录态通道。首次同步或手动刷新时读取浏览器，之后使用仅含 YouTube/Google 域名的本地缓存，不需要每次关闭浏览器。同步更新 yt-dlp，并针对浏览器 Cookie 占用和 YouTube 机器人验证提供明确提示。
 
 - [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64-setup.exe)：推荐日常使用，可覆盖安装并保留数据。
 - [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
 - [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.1)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.30.1-windows-x64-setup.exe`，220,926,326 字节（约 210.6 MiB）。SHA256：
+安装器：`NyaCatch-0.30.1-windows-x64-setup.exe`，220,986,971 字节（约 210.7 MiB）。SHA256：
 
 ```text
-99d9d13b3621a48a4682529bcd1d00ad6a311109ef3191453cc87834b35fb73c
+d217c1066dcd629aa9f21d6b1408568014716dafeb1d7f5c5957ce6a34068095
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -93,7 +93,7 @@
 
 ## 版本更新
 
-- **0.30.1 正式版** 增加默认关闭的 YouTube 默认浏览器 Cookie 选项，覆盖解析、下载和播放列表；Cookie 仅在用户明确开启后读取并临时处理。更新 yt-dlp 至 2026.12.12，修正 YouTube 机器人验证与浏览器 Cookie 读取失败提示。数据目录与网页登录会话沿用 0.30.0。
+- **0.30.1 正式版** 增加默认关闭的 YouTube 默认浏览器 Cookie 选项，覆盖解析、下载、播放列表和播放；合并修订为首次同步后使用本地缓存，避免每次解析都关闭浏览器，并增加“重新同步登录态”入口。缓存只保留 YouTube/Google 相关域名，关闭设置时清除。更新 yt-dlp 至 2026.12.12，修正 YouTube 机器人验证与浏览器 Cookie 读取失败提示。数据目录与网页登录会话沿用 0.30.0。
 
 - **0.30.0 快捷方式修订** 修正正式版窗口标题，并在安装完成页提供创建桌面快捷方式和立即运行选项；桌面与开始菜单使用中文“喵拾”。已装同版本的用户需手动重新下载安装。
 

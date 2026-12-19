@@ -33,7 +33,11 @@ import {
   LANGUAGE_OPTIONS,
   type AppStore,
 } from "@mediago/shared-common";
-import { getConfig, setConfigValue } from "@/api/config";
+import {
+  clearYoutubeCookieCache,
+  getConfig,
+  setConfigValue,
+} from "@/api/config";
 import { getDownloadLog, getDownloadTasks } from "@/api/download-task";
 import { exportFavorites, importFavorites } from "@/api/favorite";
 import { useEnvPath } from "@/hooks/use-config";
@@ -442,6 +446,18 @@ export default function SettingPage() {
       },
     });
   }
+  function refreshYoutubeCookies() {
+    modal.confirm({
+      title: t("sYoutubeCookiesRefreshTitle"),
+      content: t("sYoutubeCookiesRefreshBody"),
+      okText: t("sYoutubeCookiesRefresh"),
+      cancelText: t("cancel"),
+      onOk: async () => {
+        await clearYoutubeCookieCache();
+        message.success(t("sYoutubeCookiesRefreshSuccess"));
+      },
+    });
+  }
   function panel(id: Group, children: ReactNode) {
     return (
       <div
@@ -749,6 +765,15 @@ export default function SettingPage() {
                       disabled={saving}
                       onChange={setYoutubeBrowserCookies}
                     />
+                    <div className="s-actions">
+                      <Button
+                        size="small"
+                        disabled={!settings.youtubeBrowserCookies || saving}
+                        onClick={refreshYoutubeCookies}
+                      >
+                        {t("sYoutubeCookiesRefresh")}
+                      </Button>
+                    </div>
                   </Row>
                 </Section>
               )}

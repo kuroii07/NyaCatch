@@ -46,14 +46,27 @@ func (d *DownloaderSvc) Config() interface{} {
 }
 
 func (d *DownloaderSvc) youtubeBrowserCookieArgs(source string) ([]string, error) {
+	session, err := d.youtubeBrowserCookieSession(source)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = session.Finalize(false) }()
+	return session.Args(), nil
+}
+
+func (d *DownloaderSvc) youtubeBrowserCookieSession(source string) (*youtube.CookieSession, error) {
 	cfg, ok := d.cfg.(interface {
 		GetYoutubeBrowserCookies() bool
 		GetYoutubeCookiesBrowser() string
 	})
 	if !ok || !cfg.GetYoutubeBrowserCookies() {
-		return nil, nil
+		return youtube.NoopCookieSession(), nil
 	}
-	return youtube.CookieArgs(source, cfg.GetYoutubeCookiesBrowser())
+	cachePath := ""
+	if pathConfig, ok := d.cfg.(interface{ GetYoutubeCookiesPath() string }); ok {
+		cachePath = pathConfig.GetYoutubeCookiesPath()
+	}
+	return youtube.PrepareCookieSession(source, cfg.GetYoutubeCookiesBrowser(), cachePath)
 }
 
 // buildArgs builds command-line arguments from a Schema
@@ -265,10 +278,13 @@ func (d *DownloaderSvc) Download(ctx context.Context, p DownloadParams, cb Callb
 
 	// build command-line arguments
 	args := d.buildArgs(p, schema)
-	cookieArgs, cookieErr := d.youtubeBrowserCookieArgs(p.URL)
+	cookieSession, cookieErr := d.youtubeBrowserCookieSession(p.URL)
 	if cookieErr != nil {
 		return cookieErr
 	}
+	cookieSuccess := false
+	defer func() { _ = cookieSession.Finalize(cookieSuccess) }()
+	cookieArgs := cookieSession.Args()
 	if len(cookieArgs) > 0 {
 		urlIndex := -1
 		for i := len(args) - 1; i >= 0; i-- {
@@ -355,6 +371,7 @@ func (d *DownloaderSvc) Download(ctx context.Context, p DownloadParams, cb Callb
 			zap.Error(err))
 		return err
 	}
+	cookieSuccess = true
 
 	logger.Info("Download completed successfully",
 		zap.String("id", string(p.ID)))

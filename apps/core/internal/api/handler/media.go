@@ -4,6 +4,7 @@ import (
 	"caorushizi.cn/mediago/internal/api/dto"
 	"caorushizi.cn/mediago/internal/service"
 	"caorushizi.cn/mediago/pkg/collection"
+	"caorushizi.cn/mediago/pkg/youtube"
 	"context"
 	"encoding/json"
 	"github.com/gin-gonic/gin"
@@ -16,9 +17,12 @@ type MediaHandler struct {
 	playback *service.MediaPlayback
 }
 
-func NewMediaHandler(binDir string, config ConfigStore) *MediaHandler {
+func NewMediaHandler(binDir string, config ConfigStore, cacheDirs ...string) *MediaHandler {
 	resolver := service.NewMediaResolver(binDir)
 	resolver.Config = config
+	if len(cacheDirs) > 0 {
+		resolver.YoutubeCookieCachePath = youtube.CookieCachePath(cacheDirs[0])
+	}
 	return &MediaHandler{resolver: resolver, playback: service.NewMediaPlayback(resolver)}
 }
 
@@ -126,4 +130,12 @@ func (h *MediaHandler) Collection(c *gin.Context) {
 		return
 	}
 	c.JSON(200, dto.SuccessResponse{Success: true, Code: 200, Data: result})
+}
+
+func (h *MediaHandler) ClearYouTubeCookies(c *gin.Context) {
+	if err := h.resolver.ClearYouTubeCookieCache(); err != nil {
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Success: false, Code: http.StatusInternalServerError, Message: err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, dto.SuccessResponse{Success: true, Code: http.StatusOK})
 }

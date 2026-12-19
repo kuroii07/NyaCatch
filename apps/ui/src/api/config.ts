@@ -14,5 +14,8 @@ export const getConfig = (): Promise<AppStore> => http.get(getConfigKey);
 export const setConfigValue = (key: string, value: unknown): Promise<void> =>
   http.put(`/api/config/${key}`, { value });
 
+export const clearYoutubeCookieCache = (): Promise<void> =>
+  http.post("/api/media/youtube-cookies/clear");
+
 export const getEnvPathKey = "/api/env";
 export const getEnvPath = (): Promise<GoEnvPath> => http.get(getEnvPathKey);

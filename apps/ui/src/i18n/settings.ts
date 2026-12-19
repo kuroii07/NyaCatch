@@ -52,11 +52,16 @@ export const settingsTranslations = {
     sYoutubeCookiesSectionHint: "可选用系统默认浏览器的登录态解析 YouTube。",
     sYoutubeBrowserCookies: "使用默认浏览器的 YouTube Cookie",
     sYoutubeBrowserCookiesHint:
-      "仅用于 YouTube 解析与下载。开启时 yt-dlp 会暂存默认浏览器 Cookie 数据库以读取登录态，正常结束后清理；喵拾不会长期保存或记录 Cookie。读取失败时请完全退出浏览器后重试。",
+      "仅用于 YouTube 解析与下载。首次同步或手动刷新时读取默认浏览器 Cookie，并在喵拾数据目录保存仅含 YouTube/Google 域名的登录态缓存；之后解析不再读取浏览器。首次同步失败时请完全退出浏览器后重试。",
     sYoutubeCookiesConfirmTitle: "允许读取默认浏览器 Cookie？",
     sYoutubeCookiesConfirmBody:
-      "yt-dlp 会在本机临时复制默认浏览器的 Cookie 数据库用于 YouTube 解析与下载，并在正常结束后清理。临时副本可能含其他网站的 Cookie；喵拾不会长期保存或记录它们。强制结束进程可能中断清理。是否开启？",
+      "首次同步时，yt-dlp 会读取默认浏览器的 Cookie，喵拾会在本机保存仅含 YouTube/Google 域名的登录态缓存，供之后的 YouTube 解析与下载使用。强制结束进程可能中断首次同步。是否开启？",
     sYoutubeCookiesEnable: "开启并允许",
+    sYoutubeCookiesRefresh: "重新同步登录态",
+    sYoutubeCookiesRefreshTitle: "重新同步 YouTube 登录态？",
+    sYoutubeCookiesRefreshBody:
+      "这会清除喵拾当前保存的 YouTube 登录态缓存。下一次解析 YouTube 时会重新读取默认浏览器；如果浏览器仍在运行，可能需要先完全退出一次。",
+    sYoutubeCookiesRefreshSuccess: "已清除缓存，下次解析时会重新同步。",
     sDownloadProxyHint:
       "此项仅保留旧版偏好，当前下载流程不读取此开关；请通过上方“使用此代理”控制下载代理。",
     sApply: "应用更改",
@@ -173,11 +178,17 @@ export const settingsTranslations = {
       "Optionally use the system default browser's sign-in state for YouTube.",
     sYoutubeBrowserCookies: "Use YouTube cookies from the default browser",
     sYoutubeBrowserCookiesHint:
-      "Used only for YouTube parsing and downloads. yt-dlp temporarily copies the default browser's cookie database and cleans it up after normal completion. NyaCatch does not keep or log cookies. If access fails, fully quit the browser and retry.",
+      "Used only for YouTube parsing and downloads. The first sync or a manual refresh reads the default browser once and stores a cache containing only YouTube and Google domains; later parses do not read the browser. If the first sync fails, fully quit the browser and retry.",
     sYoutubeCookiesConfirmTitle: "Allow access to browser cookies?",
     sYoutubeCookiesConfirmBody:
-      "yt-dlp temporarily copies the default browser's cookie database on this device for YouTube parsing and downloads, then cleans it up after normal completion. The temporary copy may contain cookies for other sites; NyaCatch does not keep or log them. Force-closing the process may interrupt cleanup. Enable this option?",
+      "On the first sync, yt-dlp reads the default browser's cookies and NyaCatch stores a local cache containing only YouTube and Google domains for later YouTube parsing and downloads. Force-closing the process may interrupt the first sync. Enable this option?",
     sYoutubeCookiesEnable: "Enable and allow",
+    sYoutubeCookiesRefresh: "Resync sign-in",
+    sYoutubeCookiesRefreshTitle: "Resync YouTube sign-in?",
+    sYoutubeCookiesRefreshBody:
+      "This clears NyaCatch's current YouTube sign-in cache. The next YouTube parse will read the default browser again. If the browser is running, you may need to fully quit it once.",
+    sYoutubeCookiesRefreshSuccess:
+      "Cache cleared. It will resync on the next parse.",
     sDownloadProxyHint:
       "Saved for compatibility. Current downloads do not read this switch; use the switch above to control their proxy.",
     sApply: "Apply changes",
