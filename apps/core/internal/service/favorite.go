@@ -51,6 +51,10 @@ func (s *FavoriteService) AddFavorite(input *AddFavoriteInput) (*db.Favorite, er
 	return s.repo.Create(fav)
 }
 
+func (s *FavoriteService) RenameFavorite(id int64, title string) error {
+	return s.repo.Rename(id, title)
+}
+
 // RemoveFavorite removes a favorite.
 func (s *FavoriteService) RemoveFavorite(id int64) error {
 	return s.repo.Delete(id)

@@ -3,15 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { presetForURL, presetName, sitePresets } from "./site-presets";
+import { defaultShortcuts } from "../platforms-page/platforms";
+import { directoryMessages } from "../../i18n/site-directory";
 import { sourceHomeMessages } from "../../i18n/source-home";
 
 test("built-in shortcuts have unique public destinations and preserve real site identity", () => {
-  assert.equal(sitePresets.length, 20);
-  assert.equal(new Set(sitePresets.map((site) => site.id)).size, 20);
-  for (const region of ["domestic", "international"])
+  assert.equal(sitePresets.length, 55);
+  assert.equal(new Set(sitePresets.map((site) => site.id)).size, 55);
+  for (const region of ["domestic", "overseas"])
     assert.equal(
       sitePresets.filter((site) => site.region === region).length,
-      10,
+      region === "domestic" ? 20 : 35,
     );
   for (const site of sitePresets) {
     assert.equal(new URL(site.url).protocol, "https:");
@@ -45,7 +47,7 @@ test("every preset bundles a verified website favicon instead of a generated ico
       bytes: number;
     }[];
   };
-  assert.equal(manifest.icons.length, 20);
+  assert.equal(manifest.icons.length, 55);
   for (const site of sitePresets) {
     const icon = manifest.icons.find((candidate) => candidate.id === site.id);
     assert.ok(icon);
@@ -66,5 +68,17 @@ test("home groups and drawer controls have complete five-language labels", () =>
   for (const messages of Object.values(sourceHomeMessages)) {
     assert.deepEqual(Object.keys(messages).sort(), keys);
     assert.ok(Object.values(messages).every((text) => text.trim()));
+  }
+});
+test("home shortcuts resolve to reviewed platforms and directory translations cover all five locales", () => {
+  assert.equal(new Set(defaultShortcuts).size, 28);
+  for (const id of defaultShortcuts)
+    assert.ok(sitePresets.some((site) => site.id === id));
+  for (const locale of Object.values(directoryMessages)) {
+    assert.deepEqual(
+      Object.keys(locale).sort(),
+      Object.keys(directoryMessages.zh).sort(),
+    );
+    assert.ok(Object.values(locale).every((label) => label.trim()));
   }
 });

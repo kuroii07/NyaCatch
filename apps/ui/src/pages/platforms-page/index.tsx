@@ -1,431 +1,389 @@
-import { useState } from "react";
-import { App } from "antd";
-import { Tooltip } from "@/components/tooltip";
+import { useMemo, useEffect, useRef, useState } from "react";
+import { App, Dropdown } from "antd";
 import {
-  Link2,
   AudioLines,
-  CheckCircle2,
-  CircleDashed,
-  CircleHelp,
-  ChevronDown,
+  Compass,
+  Copy,
   ExternalLink,
   Film,
   Frame,
   Globe2,
   Image,
+  Link2,
   Search,
+  Star,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { usePlatform } from "@/hooks/use-platform";
+import { useFavorites } from "@/hooks/use-favorites";
 import { SlidingIndicator } from "@/components/sliding-indicator";
 import { useAppStore } from "@/store/app";
-import { isWeb } from "@/utils";
+import { isWeb, getFavIcon } from "@/utils";
+import { extractShareLinks } from "@/utils/share-links";
 import {
   PLATFORM_CATALOG,
   filterPlatforms,
-  platformDetailKeys,
-  type PlatformFilters,
-  type PlatformMedia,
+  platformSearch,
   type SupportedPlatform,
+  type PlatformFilters,
 } from "./platforms";
-import "./platforms.css";
-import { EngineCatalog, bundledEngineCatalog } from "./engine-catalog";
+import { CategoryTabs, type CategoryFilter } from "./category-tabs";
+import generated from "./engine-catalog.generated.json";
+import { groupWebsites } from "./engine-model";
+import { EngineCatalog } from "./engine-catalog";
 import { PlatformParserDialog } from "./parser-dialog";
-import type { PlatformParserTarget } from "./parser-entry-model";
 import { siteIcons } from "../source-extract/site-icons";
+import "./platforms.css";
 
-const initialFilters: PlatformFilters = {
-  region: "all",
-  media: "all",
-  status: "all",
-  query: "",
-};
-const mediaLabels = {
-  video: "pVideo",
-  audio: "pAudio",
-  image: "pImage",
-  cover: "pCover",
-};
-const mediaIcons = {
-  video: Film,
-  audio: AudioLines,
-  image: Image,
-  cover: Frame,
-};
-const statusLabels = {
-  verified: "pVerified",
-  partial: "pPartial",
-  engine: "pEngine",
-  planned: "pPlanned",
-};
-const statusHints = {
-  verified: "pVerifiedHint",
-  partial: "pPartialHint",
-  engine: "pEngineHint",
-  planned: "pPlannedHint",
-};
-const statusIcons = {
-  verified: CheckCircle2,
-  partial: CircleHelp,
-  engine: CircleDashed,
-  planned: CircleDashed,
-};
-
+const media = {
+  video: [Film, "pVideo"],
+  audio: [AudioLines, "pAudio"],
+  image: [Image, "pImage"],
+  cover: [Frame, "pCover"],
+} as const;
+// Keep the less frequent destinations searchable even in the featured view.
+const extended = new Set([
+  "sohu",
+  "vk",
+  "tumblr",
+  "audiomack",
+  "steamcommunity",
+  "mixcloud",
+  "archive",
+]);
 export default function PlatformsPage() {
   const { t } = useTranslation();
+  const { message } = App.useApp();
+  const { shell, app } = usePlatform();
+  const {
+    data: favorites,
+    addFavorite,
+    removeFavorite,
+    isLoading,
+    error,
+  } = useFavorites();
+  const independent = useAppStore((s) => s.openInNewWindow);
+  const navigate = useNavigate();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const showAll = params.get("view") === "all";
-  const [parserTarget, setParserTarget] = useState<PlatformParserTarget | null>(
-    null,
+  const all = params.get("view") === "all";
+  const [query, setQuery] = useState("");
+  const [region, setRegion] = useState<PlatformFilters["region"]>("all");
+  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [busy, setBusy] = useState("");
+  const [parser, setParser] = useState<{ text: string; id?: string }>();
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const prefill = location.state?.prefill;
+    if (typeof prefill === "string") {
+      setParser({ text: prefill });
+      navigate(location.pathname + location.search, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [location, navigate]);
+  useEffect(() => {
+    const focus = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && !parser) {
+        e.preventDefault();
+        search.current?.focus();
+        search.current?.select();
+      }
+    };
+    window.addEventListener("keydown", focus);
+    return () => window.removeEventListener("keydown", focus);
+  }, [parser]);
+  const links = extractShareLinks(query);
+  const term = links[0] || query.trim();
+  const match = platformSearch(term);
+  const sites = filterPlatforms(PLATFORM_CATALOG, {
+    media: "all",
+    status: "all",
+    query: term,
+    region,
+  }).filter(
+    (site) =>
+      (all || term || !extended.has(site.id)) &&
+      (category === "all" || category === site.category),
   );
-  const [parserOpen, setParserOpen] = useState(false);
-  function openParser(target: PlatformParserTarget) {
-    setParserTarget(target);
-    setParserOpen(true);
+  const showDirectory = all && category === "all" && region === "all";
+  const groups = useMemo(
+    () => (showDirectory ? groupWebsites(generated.extractors, term) : null),
+    [term, showDirectory],
+  );
+  const filtered = !!term || region !== "all" || category !== "all";
+  function reset() {
+    setRegion("all");
+    setCategory("all");
+    setQuery("");
+    search.current?.focus();
+  }
+  function parse(id?: string) {
+    const text = links.length
+      ? query
+      : match.host && term.includes("/")
+        ? "https://" + term
+        : "";
+    setParser({ text, id: links.length > 1 ? undefined : (match.id ?? id) });
+  }
+  async function action(site: SupportedPlatform, key: string) {
+    if (busy) return;
+    setBusy(site.id);
+    try {
+      if (key === "parse") {
+        parse(site.id);
+        return;
+      }
+      if (key === "copy") {
+        await navigator.clipboard.writeText(site.website);
+        message.success(t("sCopied"));
+        return;
+      }
+      if (key === "star") {
+        const saved = favorites.find((f) => f.url === site.website);
+        if (saved) await removeFavorite(saved.id);
+        else
+          await addFavorite({
+            url: site.website,
+            title: t(site.nameKey),
+            icon: getFavIcon(site.website),
+          });
+        return;
+      }
+      if (key === "external" || isWeb) await shell.open(site.website);
+      else if (independent) await app.showBrowserWindow(site.id);
+      else navigate("/source?platform=" + site.id);
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : t("pOpenFailed"));
+    } finally {
+      setBusy("");
+    }
+  }
+  function card(site: SupportedPlatform) {
+    const name = t(site.nameKey),
+      saved = favorites.some((item) => item.url === site.website);
+    const label = t(saved ? "cancelFavorite" : "favorite");
+    const host = new URL(site.website).hostname.replace(/^www\./, "");
+    return (
+      <Dropdown
+        key={site.id}
+        trigger={["contextMenu"]}
+        menu={{
+          items: [
+            { key: "copy", label: t("dirCopy"), icon: <Copy size={15} /> },
+            { key: "parse", label: t("pGoParser"), icon: <Link2 size={15} /> },
+            {
+              key: "star",
+              label,
+              disabled: isLoading || !!error,
+              icon: <Star size={15} />,
+            },
+          ],
+          onClick: ({ key }) => void action(site, key),
+        }}
+      >
+        <article
+          className="p-card"
+          data-testid={"platform-" + site.id}
+          aria-busy={busy === site.id}
+        >
+          <header>
+            <span className="p-platform-mark">
+              <img src={siteIcons[site.id]} alt="" draggable={false} />
+            </span>
+            <div className="p-title">
+              <h3 title={name}>{name}</h3>
+              <span title={host}>{host}</span>
+            </div>
+            <button
+              type="button"
+              disabled={isLoading || !!error || busy === site.id}
+              className="p-star"
+              title={label}
+              aria-label={label + " · " + name}
+              aria-pressed={saved}
+              onClick={() => void action(site, "star")}
+            >
+              <Star size={18} fill={saved ? "var(--wb-accent)" : "none"} />
+            </button>
+          </header>
+          <div className="p-capabilities">
+            {site.media.map((kind) => {
+              const [Icon, key] = media[kind];
+              return (
+                <span key={kind}>
+                  <Icon size={14} aria-hidden />
+                  {t(key)}
+                </span>
+              );
+            })}
+            {!site.media.length && (
+              <span>
+                <Compass size={14} />
+                {t("dirBrowse")}
+              </span>
+            )}
+          </div>
+          <footer>
+            <button
+              type="button"
+              data-testid={"platform-website-" + site.id}
+              className={isWeb ? "p-open" : "p-external"}
+              aria-label={t("pOpenBrowser") + " · " + name}
+              title={t("pBrowserHint")}
+              onClick={() => void action(site, "external")}
+            >
+              <ExternalLink size={15} />
+              <span>{t("pOpenBrowser")}</span>
+            </button>
+            <button
+              type="button"
+              className="p-parse"
+              aria-label={t("pGoParser") + " · " + name}
+              data-testid={"platform-parse-" + site.id}
+              title={t("pGoParser")}
+              onClick={() => parse(site.id)}
+            >
+              <Link2 size={16} />
+            </button>
+            {!isWeb && (
+              <button
+                type="button"
+                className="p-open"
+                data-testid={"platform-material-" + site.id}
+                title={t("pMaterialHint")}
+                aria-label={t("pOpenMaterial") + " · " + name}
+                onClick={() => void action(site, "open")}
+              >
+                <Globe2 size={15} />
+                <span>{t("pOpenMaterial")}</span>
+              </button>
+            )}
+          </footer>
+        </article>
+      </Dropdown>
+    );
   }
   return (
     <div className="wb-page p-page" data-testid="platforms-page">
-      <header className="wb-page-heading">
-        <div>
-          <h1>{t("pTitle")}</h1>
-          <p>{t(showAll ? "pSubtitle" : "pcEvidenceHint")}</p>
-        </div>
-      </header>
-      <nav className="p-view-tabs nc-sliding-tabs" aria-label={t("pTitle")}>
-        <SlidingIndicator activeKey={showAll} />
-        <button
-          type="button"
-          data-testid="platform-tab-evidence"
-          aria-pressed={!showAll}
-          onClick={() => setParams({})}
-        >
-          {t("pcEvidence")}
-          <span>
-            {PLATFORM_CATALOG.filter((p) => p.status !== "planned").length}
-          </span>
-        </button>
-        <button
-          type="button"
-          data-testid="platform-tab-all"
-          aria-pressed={showAll}
-          onClick={() => setParams({ view: "all" })}
-        >
-          {t("pcAll")}
-          <span>
-            {t("pcRules", { count: bundledEngineCatalog.extractors.length })}
-          </span>
-        </button>
-      </nav>
-      {showAll ? (
-        <EngineCatalog onParse={() => openParser({ kind: "catalog" })} />
-      ) : (
-        <CommonPlatformsPage
-          onParse={(id) => openParser({ kind: "common", id })}
-        />
-      )}
-      <PlatformParserDialog
-        open={parserOpen}
-        target={parserTarget}
-        onClose={() => setParserOpen(false)}
-      />
-    </div>
-  );
-}
-
-function CommonPlatformsPage({ onParse }: { onParse: (id: string) => void }) {
-  const { t } = useTranslation();
-  const { message } = App.useApp();
-  const navigate = useNavigate();
-  const { app, shell } = usePlatform();
-  const openInNewWindow = useAppStore((state) => state.openInNewWindow);
-  const [filters, setFilters] = useState<PlatformFilters>(initialFilters);
-  const [opening, setOpening] = useState("");
-  const platforms = filterPlatforms(PLATFORM_CATALOG, filters);
-  const filtered = Object.keys(filters).some(
-    (key) =>
-      filters[key as keyof PlatformFilters] !==
-      initialFilters[key as keyof PlatformFilters],
-  );
-
-  async function openPlatform(platform: SupportedPlatform, material: boolean) {
-    setOpening(platform.id);
-    try {
-      if (!material) {
-        await shell.open(platform.website);
-      } else if (openInNewWindow) {
-        await app.showBrowserWindow(platform.id);
-      } else {
-        navigate(`/source?platform=${platform.id}`);
-      }
-    } catch (reason) {
-      message.error(
-        reason instanceof Error ? reason.message : t("pOpenFailed"),
-      );
-    } finally {
-      setOpening("");
-    }
-  }
-
-  function renderCard(platform: SupportedPlatform) {
-    const planned = platform.status === "planned";
-    const engine = platform.status === "engine";
-    const detailKeys = platformDetailKeys(platform);
-    const StatusIcon = statusIcons[platform.status];
-    return (
-      <article
-        className={`p-card${planned ? " is-planned" : ""}`}
-        key={platform.id}
-        data-testid={`platform-${platform.id}`}
-      >
-        <header className="p-card-header">
-          <span className="p-platform-mark" aria-hidden>
-            <img src={siteIcons[platform.id]} alt="" draggable={false} />
-          </span>
-          <div className="p-platform-name">
-            <h3>{t(platform.nameKey)}</h3>
-            <span>
-              {new URL(platform.website).hostname.replace(/^www\./, "")}
-            </span>
+      <div className="p-top">
+        <header className="wb-page-heading">
+          <div>
+            <h1>{t("pTitle")}</h1>
           </div>
-          <Tooltip title={t(statusHints[platform.status])}>
-            <span className={`p-status is-${platform.status}`} tabIndex={0}>
-              <StatusIcon size={14} aria-hidden />
-              {t(statusLabels[platform.status])}
-            </span>
-          </Tooltip>
         </header>
-        <div
-          className="p-capabilities"
-          aria-label={t(
-            planned
-              ? "pPlannedCapability"
-              : engine
-                ? "pEngineCapability"
-                : "pCapability",
-          )}
+        <form
+          className="p-search-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (links.length || match.host) parse();
+          }}
         >
-          <span className="p-region">
-            {t(platform.region === "domestic" ? "pDomestic" : "pOverseas")}
-          </span>
-          {platform.media.map((media) => {
-            const Icon = mediaIcons[media];
-            return (
-              <span key={media}>
-                <Icon size={13} aria-hidden />
-                {t(mediaLabels[media])}
-              </span>
-            );
-          })}
-        </div>
-        <footer className="p-card-actions">
-          {!isWeb && (
-            <Tooltip title={t("pMaterialHint")}>
-              <button
-                type="button"
-                className="wb-secondary"
-                data-testid={`platform-material-${platform.id}`}
-                disabled={!!opening}
-                onClick={() => void openPlatform(platform, true)}
-              >
-                <Globe2 size={15} aria-hidden />
-                {t("pOpenMaterial")}
-              </button>
-            </Tooltip>
-          )}
-          <Tooltip title={t("pBrowserHint")}>
-            <button
-              type="button"
-              className="p-website-button"
-              data-testid={`platform-website-${platform.id}`}
-              disabled={!!opening}
-              onClick={() => void openPlatform(platform, false)}
-            >
-              <ExternalLink size={14} aria-hidden />
-              {t("pOpenBrowser")}
-            </button>
-          </Tooltip>
-          {!planned && (
-            <Tooltip title={t("ppOpenHint")}>
-              <button
-                type="button"
-                className="p-parser-button"
-                data-testid={`platform-parse-${platform.id}`}
-                onClick={() => onParse(platform.id)}
-              >
-                {t("pGoParser")}
-                <Link2 size={16} aria-hidden />
-              </button>
-            </Tooltip>
-          )}
-        </footer>
-        <details
-          className="p-card-notes"
-          data-testid={`platform-details-${platform.id}`}
-        >
-          <summary
-            data-testid={`platform-details-toggle-${platform.id}`}
-            aria-label={t("pCardDetailsFor", { name: t(platform.nameKey) })}
-          >
-            {t("pCardDetails")}
-            <ChevronDown size={13} aria-hidden />
-          </summary>
-          <p className="p-evidence">{t(detailKeys.evidence)}</p>
-          <dl className="p-details">
-            {!planned && (
-              <div>
-                <dt>{t("pLoginRule")}</dt>
-                <dd>{t(engine ? "pEngineAccess" : "pAnonymous")}</dd>
-              </div>
-            )}
-            <div>
-              <dt>{t("pBoundary")}</dt>
-              <dd>{t(detailKeys.limit)}</dd>
-            </div>
-          </dl>
-          {platform.verifiedAt && (
-            <p className="p-checked">
-              {t("pChecked")}{" "}
-              <time dateTime={platform.verifiedAt}>{platform.verifiedAt}</time>
-            </p>
-          )}
-        </details>
-      </article>
-    );
-  }
-
-  return (
-    <div className="p-evidence-page" data-testid="platform-evidence">
-      <div className="p-filter-panel">
-        <div className="p-search-row">
           <label className="p-search">
-            <Search size={18} aria-hidden />
+            <Search size={18} />
             <input
+              ref={search}
               type="search"
               data-testid="platform-search"
               aria-label={t("pSearch")}
               placeholder={t("pSearch")}
-              value={filters.query}
-              onChange={(event) =>
-                setFilters({ ...filters, query: event.target.value })
-              }
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <label className="p-status-select">
-            {t("pStatus")}
-            <select
-              aria-label={t("pStatus")}
-              data-testid="platform-status"
-              value={filters.status}
-              onChange={(event) =>
-                setFilters({
-                  ...filters,
-                  status: event.target.value as PlatformFilters["status"],
-                })
-              }
-            >
-              <option value="all">{t("pAll")}</option>
-              {(["verified", "partial", "engine", "planned"] as const).map(
-                (status) => (
-                  <option key={status} value={status}>
-                    {t(statusLabels[status])}
-                  </option>
-                ),
-              )}
-            </select>
-          </label>
-        </div>
-        <div className="p-filter-row" role="group" aria-label={t("pRegion")}>
-          <span className="p-filter-label">{t("pRegion")}</span>
-          {(["all", "domestic", "overseas"] as const).map((region) => (
+          <button
+            className="wb-primary"
+            type="button"
+            onClick={() => parse()}
+            data-testid="platform-catalog-parse"
+          >
+            <Link2 size={16} />
+            {t("pGoParser")}
+          </button>
+        </form>
+      </div>
+      <div className="p-bar">
+        <nav className="p-view-tabs nc-sliding-tabs" aria-label={t("pTitle")}>
+          <SlidingIndicator activeKey={all} />
+          <button
+            type="button"
+            data-testid="platform-tab-evidence"
+            aria-pressed={!all}
+            onClick={() => setParams({})}
+          >
+            {t("dirCommon")}
+          </button>
+          <button
+            type="button"
+            data-testid="platform-tab-all"
+            aria-pressed={all}
+            onClick={() => setParams({ view: "all" })}
+          >
+            {t("dirAll")}
+          </button>
+        </nav>
+        <span role="status" data-testid="platform-count">
+          {t("pResults", { count: sites.length + (groups?.sites.length ?? 0) })}
+        </span>
+      </div>
+      <div className="p-filters">
+        <CategoryTabs value={category} onChange={setCategory} />
+        <div>
+          {filtered && (
             <button
               type="button"
-              data-testid={`platform-region-${region}`}
-              key={region}
-              aria-pressed={filters.region === region}
-              onClick={() => setFilters({ ...filters, region })}
+              title={t("pReset")}
+              aria-label={t("pReset")}
+              onClick={reset}
             >
-              {t(
-                region === "all"
-                  ? "pAll"
-                  : region === "domestic"
-                    ? "pDomestic"
-                    : "pOverseas",
-              )}
+              <X size={16} />
             </button>
-          ))}
-        </div>
-        <div className="p-filter-row" role="group" aria-label={t("pMedia")}>
-          <span className="p-filter-label">{t("pMedia")}</span>
-          {(["all", "video", "audio", "image", "cover"] as const).map(
-            (media) => (
-              <button
-                type="button"
-                data-testid={`platform-media-${media}`}
-                key={media}
-                aria-pressed={filters.media === media}
-                onClick={() => setFilters({ ...filters, media })}
-              >
-                {t(
-                  media === "all"
-                    ? "pAll"
-                    : mediaLabels[media as PlatformMedia],
-                )}
-              </button>
-            ),
           )}
+          <select
+            aria-label={t("pRegion")}
+            value={region}
+            onChange={(e) =>
+              setRegion(e.target.value as PlatformFilters["region"])
+            }
+          >
+            <option value="all">{t("dirRegion")}</option>
+            <option value="domestic">{t("pDomestic")}</option>
+            <option value="overseas">{t("pOverseas")}</option>
+          </select>
         </div>
       </div>
-      <div className="p-result-row">
-        <p>{t("pScope")}</p>
-        <span role="status" data-testid="platform-count">
-          {t("pResults", { count: platforms.length })}
-        </span>
-        {filtered && (
-          <button
-            type="button"
-            data-testid="platform-reset"
-            onClick={() => setFilters(initialFilters)}
+      <section data-testid="platform-evidence">
+        {sites.length > 0 ? (
+          <div
+            className="p-grid site-results"
+            key={String(all) + category + region}
           >
-            <X size={13} aria-hidden />
-            {t("pReset")}
-          </button>
+            {sites.map(card)}
+          </div>
+        ) : (
+          !showDirectory && (
+            <div className="p-empty">
+              <Search size={24} />
+              {t("pEmpty")}
+              <button type="button" className="wb-secondary" onClick={reset}>
+                {t("pReset")}
+              </button>
+            </div>
+          )
         )}
-      </div>
-      {platforms.length ? (
-        [false, true].map((planned) => {
-          const group = platforms.filter(
-            (platform) => (platform.status === "planned") === planned,
-          );
-          return group.length ? (
-            <section
-              className="p-group"
-              key={String(planned)}
-              aria-labelledby={`platform-group-${planned}`}
-            >
-              <h2 id={`platform-group-${planned}`}>
-                {t(planned ? "pPlannedGroup" : "pReadyGroup")}
-                <span>{group.length}</span>
-              </h2>
-              <div className="p-grid">{group.map(renderCard)}</div>
-            </section>
-          ) : null;
-        })
-      ) : (
-        <div className="p-empty">
-          <Search size={30} aria-hidden />
-          <h2>{t("pEmpty")}</h2>
-          <p>{t("pEmptyHint")}</p>
-          <button
-            type="button"
-            className="wb-secondary"
-            onClick={() => setFilters(initialFilters)}
-          >
-            {t("pReset")}
-          </button>
-        </div>
-      )}
+      </section>
+      {groups && <EngineCatalog key={term} groups={groups} onReset={reset} />}
+      <PlatformParserDialog
+        open={!!parser}
+        initialText={parser?.text}
+        target={
+          parser?.id ? { kind: "common", id: parser.id } : { kind: "catalog" }
+        }
+        onClose={() => setParser(undefined)}
+      />
     </div>
   );
 }

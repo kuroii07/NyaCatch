@@ -84,6 +84,30 @@ export default class WebviewService {
     this.setAudioMuted(audioMuted);
     this.setUserAgent(isMobile);
 
+    this.view.webContents.on("before-input-event", (event, input) => {
+      if (
+        input.type !== "keyDown" ||
+        input.isAutoRepeat ||
+        input.meta ||
+        input.shift
+      )
+        return;
+      const key = input.key.toLowerCase();
+      const action =
+        input.control && !input.alt
+          ? ({ l: "address", d: "favorite" } as Record<string, string>)[key]
+          : input.alt && !input.control
+            ? (
+                { arrowleft: "back", arrowright: "forward" } as Record<
+                  string,
+                  string
+                >
+              )[key]
+            : undefined;
+      if (typeof action !== "string") return;
+      event.preventDefault();
+      this.window?.webContents.send("browser:shortcut", action);
+    });
     this.view.webContents.on("dom-ready", this.onDomReady);
     this.view.webContents.on("did-start-navigation", this.onDidStartNavigation);
     this.view.webContents.on("did-navigate", this.onDidNavigate);
@@ -204,6 +228,7 @@ export default class WebviewService {
       throw new Error(i18n.t("browserViewNotFound"));
     }
     return {
+      canForward: this.view.webContents.navigationHistory.canGoForward(),
       title: this.view.webContents.getTitle(),
       url: this.view.webContents.getURL(),
     };
@@ -297,6 +322,13 @@ export default class WebviewService {
       // A newer navigation intentionally aborts the previous load.
       if ((error as { code?: string }).code !== "ERR_ABORTED") throw error;
     }
+  }
+
+  goForward() {
+    const history = this.view?.webContents.navigationHistory;
+    if (!history?.canGoForward()) return false;
+    history.goForward();
+    return true;
   }
 
   async goBack() {

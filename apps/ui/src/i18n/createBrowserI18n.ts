@@ -1,6 +1,7 @@
 import { taskCenterMessages } from "./task-center";
 import { settingsMaintenanceMessages } from "./settings-maintenance";
 import { mediaParseMessages } from "./media-parse";
+import { directoryMessages } from "./site-directory";
 import { sourceExperienceMessages } from "./source-experience";
 import { captureIdentityMessages } from "./capture-identity";
 import { captureStreamMessages } from "./capture-streams";
@@ -103,6 +104,7 @@ const buildTranslationBundle = (
   Object.assign(translation, sourceHomeMessages[language]);
   Object.assign(translation, collectionMessages[language]);
   Object.assign(translation, mediaParseMessages[language]);
+  Object.assign(translation, directoryMessages[language]);
   Object.assign(translation, sourceExperienceMessages[language]);
   Object.assign(translation, captureIdentityMessages[language]);
   Object.assign(translation, captureStreamMessages[language]);

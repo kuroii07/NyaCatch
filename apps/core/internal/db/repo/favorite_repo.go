@@ -56,6 +56,14 @@ func (r *FavoriteRepository) FindAll(order string) ([]*db.Favorite, error) {
 	return favs, err
 }
 
+func (r *FavoriteRepository) Rename(id int64, title string) error {
+	result := r.db.Model(&db.Favorite{}).Where("id = ?", id).Update("title", title)
+	if result.Error == nil && result.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return result.Error
+}
+
 // Delete removes a favorite entry.
 func (r *FavoriteRepository) Delete(id int64) error {
 	return r.db.Delete(&db.Favorite{}, id).Error

@@ -11,6 +11,8 @@ export const webPlatformStubs: PlatformApi = {
   browser: {
     loadURL: noop,
     back: async () => false,
+    forward: async () => false,
+    directory: noop,
     reload: noop,
     show: noop,
     hide: noop,

@@ -1,6 +1,7 @@
 import { useAsyncEffect } from "ahooks";
 import { type FC, useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { usePlatform } from "@/hooks/use-platform";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useShallow } from "zustand/react/shallow";
 import { CHANGE_PAGE } from "@/const";
 import { setAppStoreSelector, useAppStore } from "@/store/app";
@@ -16,6 +17,16 @@ import { useRouteMotion } from "@/hooks/use-route-motion";
 
 const App: FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { on, off } = usePlatform();
+  useEffect(() => {
+    const open = (_event: unknown, text: unknown) =>
+      navigate("/platforms?view=all", {
+        state: typeof text === "string" ? { prefill: text } : null,
+      });
+    on("browser:directory", open);
+    return () => off("browser:directory", open);
+  }, [on, off, navigate]);
   const main = useRef<HTMLElement>(null);
   useRouteMotion(main, location.pathname);
   const { t } = useTranslation();

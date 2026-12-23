@@ -469,6 +469,8 @@ export interface PlatformApi {
   browser: {
     loadURL(url: string): Promise<void>;
     back(): Promise<boolean>;
+    forward(): Promise<boolean>;
+    directory(text?: string): Promise<void>;
     reload(): Promise<void>;
     show(): Promise<void>;
     hide(): Promise<void>;

@@ -29,6 +29,12 @@ const electronApi: PlatformApi = {
     back(): Promise<boolean> {
       return ipcRenderer.invoke(IPC.browser.back);
     },
+    forward() {
+      return ipcRenderer.invoke(IPC.browser.forward);
+    },
+    directory(text) {
+      return ipcRenderer.invoke(IPC.browser.directory, text);
+    },
     reload(): Promise<void> {
       return ipcRenderer.invoke(IPC.browser.reload);
     },

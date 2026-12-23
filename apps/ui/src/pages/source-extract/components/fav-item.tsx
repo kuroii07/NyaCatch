@@ -1,4 +1,5 @@
 import { type ReactElement, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { CloseIcon } from "@/assets/svg";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +12,7 @@ interface Props {
   title?: string;
   siteId?: string;
   preset?: boolean;
+  selected?: boolean;
 }
 
 export function FavItem({
@@ -22,6 +24,7 @@ export function FavItem({
   title,
   siteId,
   preset = false,
+  selected,
 }: Props) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
@@ -35,11 +38,20 @@ export function FavItem({
       <button
         type="button"
         className="se-favorite-open"
-        onContextMenu={onContextMenu}
+        aria-pressed={selected}
+        onContextMenu={
+          onContextMenu
+            ? (e) => {
+                e.preventDefault();
+                onContextMenu();
+              }
+            : undefined
+        }
         onClick={onClick}
         title={title}
         aria-label={title}
       >
+        {selected && <Check size={15} className="se-checked" />}
         <span className="se-site-icon" aria-hidden="true">
           {src && !failed ? (
             <img
@@ -47,6 +59,7 @@ export function FavItem({
               alt=""
               width={36}
               height={36}
+              draggable={false}
               decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setFailed(true)}

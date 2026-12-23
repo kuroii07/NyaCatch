@@ -5,6 +5,7 @@ import generated from "./engine-catalog.generated.json";
 import { engineCatalogTranslations } from "../../i18n/engine-catalog";
 import {
   filterEngineCatalog,
+  groupWebsites,
   paginateEngineCatalog,
   parseExtractorList,
 } from "./engine-model";
@@ -150,4 +151,27 @@ test("pasted domains match the local site and its extractor rules only", () => {
       [],
     );
   }
+});
+test("directory merges variants, skips both broken and featured hosts and keeps unassigned rules", () => {
+  const groups = groupWebsites(generated.extractors, "");
+  assert.equal(groups.ruleCount, generated.extractors.length);
+  const hosts = groups.sites.map(([host]) => host);
+  assert.ok(hosts.length > 500);
+  assert.equal(hosts.length, new Set(hosts).size);
+  for (const key of ["youtube.com", "bilibili.com", "twitter.com", "x.com"])
+    assert.ok(!hosts.includes(key));
+  assert.ok(groups.other.includes("generic"));
+  assert.deepEqual(
+    groupWebsites([{ id: "disabled", broken: true }], "").other,
+    [],
+  );
+  assert.deepEqual(
+    filterPlatforms(PLATFORM_CATALOG, {
+      region: "all",
+      media: "all",
+      status: "all",
+      query: "X",
+    }).map((site) => site.id),
+    ["x"],
+  );
 });

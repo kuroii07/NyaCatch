@@ -55,6 +55,7 @@ const SourceExtract: FC<SourceExtractProps> = ({ page = false }) => {
         title: state.title,
         mode: state.mode,
         status: state.status,
+        canForward: state.canForward,
       }),
       (selected) => {
         app.setSharedState(selected);
@@ -132,9 +133,11 @@ const SourceExtract: FC<SourceExtractProps> = ({ page = false }) => {
     };
   }, []);
 
-  const setPageInfo = useMemoizedFn(({ url, title: pageTitle }: UrlDetail) => {
-    setBrowserStore({ url, title: pageTitle });
-  });
+  const setPageInfo = useMemoizedFn(
+    ({ url, title: pageTitle, canForward }: UrlDetail) => {
+      setBrowserStore({ url, title: pageTitle, canForward });
+    },
+  );
 
   const onDomReady = useMemoizedFn((...args: unknown[]) => {
     setPageInfo(args[1] as UrlDetail);
@@ -180,7 +183,7 @@ const SourceExtract: FC<SourceExtractProps> = ({ page = false }) => {
         {mode === PageMode.Browser ? (
           <BrowserView captureOpen={captureOpen} onClose={closeCapture} />
         ) : (
-          <FavoriteList />
+          <FavoriteList page={page} />
         )}
       </div>
     </PageContainer>

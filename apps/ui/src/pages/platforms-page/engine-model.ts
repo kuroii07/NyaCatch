@@ -1,5 +1,5 @@
 import { extractorWebsites } from "./engine-websites";
-import { platformSearch, PLATFORM_CATALOG } from "./platforms";
+import { platformForHost, platformSearch, PLATFORM_CATALOG } from "./platforms";
 
 export interface EngineExtractor {
   id: string;
@@ -93,5 +93,27 @@ export function paginateEngineCatalog<T>(
     pages,
     current,
     entries: entries.slice((current - 1) * pageSize, current * pageSize),
+  };
+}
+
+export function groupWebsites(
+  entries: readonly EngineExtractor[],
+  query: string,
+) {
+  const sites = new Map<string, string>();
+  const other: string[] = [];
+  for (const entry of filterEngineCatalog(entries, query, "available")) {
+    const urls = extractorWebsites(entry.id);
+    if (urls.length !== 1) {
+      other.push(entry.id);
+      continue;
+    }
+    const host = new URL(urls[0]).hostname.replace(/^www\./, "");
+    if (!platformForHost(host) && !sites.has(host)) sites.set(host, urls[0]);
+  }
+  return {
+    ruleCount: entries.length,
+    sites: [...sites].sort(([a], [b]) => a.localeCompare(b)),
+    other,
   };
 }

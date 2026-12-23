@@ -6,6 +6,8 @@ export const IPC = {
   browser: {
     loadURL: "browser.loadURL",
     back: "browser.back",
+    forward: "browser.forward",
+    directory: "browser.directory",
     reload: "browser.reload",
     show: "browser.show",
     hide: "browser.hide",

@@ -6,11 +6,13 @@ declare interface Favorite {
 }
 
 declare interface UrlDetail {
+  canForward?: boolean;
   url: string;
   title: string;
 }
 
 declare interface BrowserStore {
+  canForward?: boolean;
   mode: PageMode;
   url: string;
   title: string;

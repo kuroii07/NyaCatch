@@ -76,15 +76,17 @@ test("navigation only resolves catalog IDs and evidence stays explicit", () => {
   }
 });
 
-test("popular sites expand to 18 while engine-listed additions remain untested", () => {
-  assert.equal(PLATFORM_CATALOG.length, 18);
-  assert.equal(new Set(PLATFORM_CATALOG.map((site) => site.id)).size, 18);
+test("popular sites expand to 55 while engine-listed additions remain untested", () => {
+  assert.equal(PLATFORM_CATALOG.length, 55);
+  assert.equal(new Set(PLATFORM_CATALOG.map((site) => site.id)).size, 55);
   assert.equal(
     PLATFORM_CATALOG.filter((site) => site.region === "domestic").length,
-    9,
+    20,
   );
-  const additions = PLATFORM_CATALOG.slice(6);
-  assert.equal(additions.length, 12);
+  const additions = PLATFORM_CATALOG.slice(6).filter(
+    (site) => site.status === "engine",
+  );
+  assert.equal(additions.length, 35);
   for (const site of additions) {
     assert.equal(site.status, "engine");
     assert.equal(site.verifiedAt, undefined);
@@ -110,7 +112,7 @@ test("popular sites expand to 18 while engine-listed additions remain untested",
       media: "all",
       status: "engine",
     }).length,
-    12,
+    35,
   );
   for (const site of PLATFORM_CATALOG.filter(
     (platform) => platform.id === "netease" || platform.id === "soundcloud",

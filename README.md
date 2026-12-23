@@ -4,8 +4,8 @@
   <p>下载素材，整理资源，处理音视频。</p>
   <p>基于 MediaGo 的 Windows 桌面工具，集成链接下载、网页素材提取与本地媒体处理。</p>
   <p>
-    <img src="https://img.shields.io/badge/source-0.30.1-F2CA46?labelColor=242A36" alt="源码 0.30.1" />
-    <img src="https://img.shields.io/badge/release-0.30.1-242A36" alt="公开正式版 0.30.1" />
+    <img src="https://img.shields.io/badge/source-0.31.0-F2CA46?labelColor=242A36" alt="源码 0.31.0" />
+    <img src="https://img.shields.io/badge/release-0.31.0-242A36" alt="公开正式版 0.31.0" />
     <img src="https://img.shields.io/badge/platform-Windows_11-242A36" alt="已在 Windows 11 验证" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/source_license-MIT-242A36" alt="源码 MIT 许可证" /></a>
   </p>
@@ -20,18 +20,18 @@
 
 ## 下载与安装
 
-**当前正式版为 `0.30.1`，提供 Windows x64 安装版和免安装版。**
+**当前正式版为 `0.31.0`，提供 Windows x64 安装版和免安装版。**
 
-本版默认匿名解析；用户可在设置中明确开启默认浏览器 YouTube Cookie，为被机器人验证拦截的 YouTube 解析提供登录态通道。首次同步或手动刷新时读取浏览器，之后使用仅含 YouTube/Google 域名的本地缓存，不需要每次关闭浏览器。同步更新 yt-dlp，并针对浏览器 Cookie 占用和 YouTube 机器人验证提供明确提示。
+本版更新了素材提取首页和支持平台目录。可自定义常用网站、拖动整理收藏，或直接搜索站名与链接。精选目录收录 55 个网站，部分入口仅供浏览。详见 [0.31.0 版本说明](docs/nyacatch/0.31.0.md)。
 
-- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64-setup.exe)：推荐日常使用，可覆盖安装并保留数据。
-- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.30.1/NyaCatch-0.30.1-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
-- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.30.1)：包含 SHA256、第三方源码资料及已知限制。
+- [下载安装版](https://github.com/kuroii07/NyaCatch/releases/download/v0.31.0/NyaCatch-0.31.0-windows-x64-setup.exe)：推荐日常使用，可覆盖安装并保留数据。
+- [下载免安装 ZIP](https://github.com/kuroii07/NyaCatch/releases/download/v0.31.0/NyaCatch-0.31.0-windows-x64.zip)：完整解压到可写目录后运行 `NyaCatch.exe`；保留旁置 `data/`，手动更新。
+- [发布说明与校验文件](https://github.com/kuroii07/NyaCatch/releases/tag/v0.31.0)：包含 SHA256、第三方源码资料及已知限制。
 
-安装器：`NyaCatch-0.30.1-windows-x64-setup.exe`，220,986,971 字节（约 210.7 MiB）。SHA256：
+安装器：`NyaCatch-0.31.0-windows-x64-setup.exe`，219,130,413 字节（约 209.0 MiB）。SHA256：
 
 ```text
-d217c1066dcd629aa9f21d6b1408568014716dafeb1d7f5c5957ce6a34068095
+0622f9b40b6bd3bc7b2b9dec37f6511a19a2d222619ba944d246ddf4fb13f18a
 ```
 
 程序和安装器目前**未签名**，Windows 可能提示未知发布者。请仅从本仓库下载并核对校验值；上游 MediaGo 的安装包与喵拾不同。
@@ -45,7 +45,7 @@ d217c1066dcd629aa9f21d6b1408568014716dafeb1d7f5c5957ce6a34068095
 - **链接解析与下载**：粘贴链接或分享文本，选择实际可用的画质、音频、封面和已支持的图片资源。
 - **批量解析**：最多 20 条不同链接，逐项重试和选择资源，确认后再加入队列或开始下载。
 - **合集与选集**：支持已适配的 B 站 BV 多分 P、UP 主公开合集与 YouTube 公开播放列表，按集选择并分别创建任务。
-- **网页素材提取**：内置浏览器、常用国内外网站入口与手动收藏；捕获资源通过默认收起的抽屉展示。
+- **网页素材提取**：内置浏览器、地址联想、可自定义的常用网站与可排序的收藏；捕获资源通过默认收起的抽屉展示。
 - **统一任务中心**：集中筛选下载与本地处理记录，支持多选、开始/停止、原参数重试及仅删除记录；结果可继续发送到本地工具。
 - **结果详情与失败引导**：查看原素材、记录参数、输出和当前媒体信息，按完整路径查相关任务；本地处理失败给出保守原因与调整入口。
 
@@ -92,6 +92,8 @@ d217c1066dcd629aa9f21d6b1408568014716dafeb1d7f5c5957ce6a34068095
 </details>
 
 ## 版本更新
+
+- **0.31.0 正式版** 素材提取首页支持自定义快捷入口和收藏排序。支持平台页新增分类、地区筛选和链接搜索，保留网站标志与资源图标。[版本说明](docs/nyacatch/0.31.0.md)
 
 - **0.30.1 正式版** 增加默认关闭的 YouTube 默认浏览器 Cookie 选项，覆盖解析、下载、播放列表和播放；合并修订为首次同步后使用本地缓存，避免每次解析都关闭浏览器，并增加“重新同步登录态”入口。缓存只保留 YouTube/Google 相关域名，关闭设置时清除。更新 yt-dlp 至 2026.12.12，修正 YouTube 机器人验证与浏览器 Cookie 读取失败提示。数据目录与网页登录会话沿用 0.30.0。
 

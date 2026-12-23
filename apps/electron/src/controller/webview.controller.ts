@@ -46,6 +46,24 @@ export default class WebviewController implements Controller {
     return this.webview.goBack();
   }
 
+  @handle(IPC.browser.forward)
+  async forward(event: IpcMainInvokeEvent) {
+    this.assertSourceOwner(event);
+    return this.webview.goForward();
+  }
+  @handle(IPC.browser.directory)
+  async directory(event: IpcMainInvokeEvent, text?: string) {
+    this.assertSourceOwner(event);
+    if (text !== undefined && (typeof text !== "string" || text.length > 16384))
+      throw Error("Invalid link");
+    const main = this.mainWindow.window;
+    if (!main || main.isDestroyed()) throw Error("Main window unavailable");
+    main.webContents.send("browser:directory", text);
+    if (main.isMinimized()) main.restore();
+    main.show();
+    main.focus();
+  }
+
   @handle(IPC.browser.reload)
   async webviewReload() {
     await this.webview.reload();

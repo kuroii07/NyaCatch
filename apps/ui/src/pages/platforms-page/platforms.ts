@@ -1,11 +1,27 @@
-import { presetForURL } from "../source-extract/site-presets";
+export const categories = [
+  "video",
+  "short",
+  "social",
+  "photo",
+  "music",
+  "live",
+  "creative",
+] as const;
+export type SiteCategory = (typeof categories)[number];
 export type PlatformRegion = "domestic" | "overseas";
 export type PlatformMedia = "video" | "audio" | "image" | "cover";
-export type PlatformStatus = "verified" | "partial" | "engine" | "planned";
+export type PlatformStatus =
+  | "verified"
+  | "partial"
+  | "engine"
+  | "browser"
+  | "planned";
 
 export interface SupportedPlatform {
   id: string;
   nameKey: string;
+  category: SiteCategory;
+  aliases?: string[];
   region: PlatformRegion;
   media: PlatformMedia[];
   status: PlatformStatus;
@@ -18,6 +34,8 @@ export interface SupportedPlatform {
 export const PLATFORM_CATALOG: SupportedPlatform[] = [
   {
     id: "bilibili",
+    category: "video",
+    aliases: ["b23.tv"],
     nameKey: "pBilibili",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -36,6 +54,8 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "youtube",
+    category: "video",
+    aliases: ["youtu.be"],
     nameKey: "pYoutube",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -46,6 +66,8 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "x",
+    category: "social",
+    aliases: ["twitter.com"],
     nameKey: "pX",
     region: "overseas",
     media: ["video", "audio", "image", "cover"],
@@ -56,6 +78,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "instagram",
+    category: "social",
     nameKey: "pInstagram",
     region: "overseas",
     media: ["video", "audio", "image", "cover"],
@@ -66,6 +89,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "douyin",
+    category: "short",
     nameKey: "pDouyin",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -76,6 +100,8 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "xiaohongshu",
+    category: "social",
+    aliases: ["xhslink.com", "xhslink.cn"],
     nameKey: "pXiaohongshu",
     region: "domestic",
     media: ["video", "audio", "image", "cover"],
@@ -86,6 +112,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "weibo",
+    category: "social",
     nameKey: "pWeibo",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -95,6 +122,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "zhihu",
+    category: "social",
     nameKey: "pZhihu",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -104,6 +132,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "qqvideo",
+    category: "video",
     nameKey: "pQQVideo",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -121,6 +150,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "youku",
+    category: "video",
     nameKey: "pYouku",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -130,6 +160,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "iqiyi",
+    category: "video",
     nameKey: "pIqiyi",
     region: "domestic",
     media: ["video", "audio", "cover"],
@@ -139,6 +170,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "netease",
+    category: "music",
     nameKey: "pNetease",
     region: "domestic",
     media: ["audio", "cover"],
@@ -155,6 +187,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "tiktok",
+    category: "short",
     nameKey: "pTiktok",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -164,6 +197,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "vimeo",
+    category: "video",
     nameKey: "pVimeo",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -173,6 +207,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "twitch",
+    category: "live",
     nameKey: "pTwitch",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -182,6 +217,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "pinterest",
+    category: "photo",
     nameKey: "pPinterest",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -191,6 +227,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "reddit",
+    category: "social",
     nameKey: "pReddit",
     region: "overseas",
     media: ["video", "audio", "cover"],
@@ -200,6 +237,7 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
   },
   {
     id: "soundcloud",
+    category: "music",
     nameKey: "pSoundcloud",
     region: "overseas",
     media: ["audio", "cover"],
@@ -214,16 +252,437 @@ export const PLATFORM_CATALOG: SupportedPlatform[] = [
       "사운드클라우드",
     ],
   },
+  {
+    id: "kuaishou",
+    nameKey: "site_kuaishou",
+    region: "domestic",
+    category: "short",
+    website: "https://www.kuaishou.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["快手", "Kuaishou"],
+  },
+  {
+    id: "acfun",
+    nameKey: "site_acfun",
+    region: "domestic",
+    category: "video",
+    website: "https://www.acfun.cn/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["AcFun", "A站"],
+    extractorPrefix: "acfunvideo",
+  },
+  {
+    id: "ixigua",
+    nameKey: "site_ixigua",
+    region: "domestic",
+    category: "video",
+    website: "https://www.ixigua.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["西瓜视频", "Ixigua", "西瓜視頻"],
+  },
+  {
+    id: "mgtv",
+    nameKey: "site_mgtv",
+    region: "domestic",
+    category: "video",
+    website: "https://www.mgtv.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["芒果TV", "MangoTV"],
+    extractorPrefix: "mangotv",
+  },
+  {
+    id: "sohu",
+    nameKey: "site_sohu",
+    region: "domestic",
+    category: "video",
+    website: "https://tv.sohu.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["搜狐视频", "Sohu", "搜狐視頻"],
+  },
+  {
+    id: "qqmusic",
+    nameKey: "site_qqmusic",
+    region: "domestic",
+    category: "music",
+    website: "https://y.qq.com/",
+    media: ["audio", "cover"],
+    status: "engine",
+    searchTerms: ["QQ音乐", "QQMusic", "QQ音樂"],
+  },
+  {
+    id: "ximalaya",
+    nameKey: "site_ximalaya",
+    region: "domestic",
+    category: "music",
+    website: "https://www.ximalaya.com/",
+    media: ["audio", "cover"],
+    status: "engine",
+    searchTerms: ["喜马拉雅", "Ximalaya", "喜馬拉雅"],
+  },
+  {
+    id: "douyu",
+    nameKey: "site_douyu",
+    region: "domestic",
+    category: "live",
+    website: "https://www.douyu.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["斗鱼", "Douyu", "鬥魚"],
+    extractorPrefix: "douyushow",
+  },
+  {
+    id: "huya",
+    nameKey: "site_huya",
+    region: "domestic",
+    category: "live",
+    website: "https://www.huya.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["虎牙", "Huya"],
+  },
+  {
+    id: "pixiv",
+    nameKey: "site_pixiv",
+    region: "overseas",
+    category: "photo",
+    website: "https://www.pixiv.net/",
+    media: [],
+    status: "browser",
+    searchTerms: ["pixiv", "P站"],
+  },
+  {
+    id: "facebook",
+    nameKey: "site_facebook",
+    region: "overseas",
+    category: "social",
+    website: "https://www.facebook.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Facebook", "FB"],
+  },
+  {
+    id: "dailymotion",
+    nameKey: "site_dailymotion",
+    region: "overseas",
+    category: "video",
+    website: "https://www.dailymotion.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Dailymotion"],
+  },
+  {
+    id: "niconico",
+    nameKey: "site_niconico",
+    region: "overseas",
+    category: "video",
+    website: "https://www.nicovideo.jp/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Niconico", "ニコニコ"],
+  },
+  {
+    id: "bluesky",
+    nameKey: "site_bluesky",
+    region: "overseas",
+    category: "social",
+    website: "https://bsky.app/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Bluesky"],
+  },
+  {
+    id: "tumblr",
+    nameKey: "site_tumblr",
+    region: "overseas",
+    category: "social",
+    website: "https://www.tumblr.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Tumblr"],
+  },
+  {
+    id: "vk",
+    nameKey: "site_vk",
+    region: "overseas",
+    category: "social",
+    website: "https://vk.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["VK"],
+  },
+  {
+    id: "flickr",
+    nameKey: "site_flickr",
+    region: "overseas",
+    category: "photo",
+    website: "https://www.flickr.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Flickr"],
+  },
+  {
+    id: "imgur",
+    nameKey: "site_imgur",
+    region: "overseas",
+    category: "photo",
+    website: "https://imgur.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Imgur"],
+  },
+  {
+    id: "bandcamp",
+    nameKey: "site_bandcamp",
+    region: "overseas",
+    category: "music",
+    website: "https://bandcamp.com/",
+    media: ["audio", "cover"],
+    status: "engine",
+    searchTerms: ["Bandcamp"],
+  },
+  {
+    id: "mixcloud",
+    nameKey: "site_mixcloud",
+    region: "overseas",
+    category: "music",
+    website: "https://www.mixcloud.com/",
+    media: ["audio", "cover"],
+    status: "engine",
+    searchTerms: ["Mixcloud"],
+  },
+  {
+    id: "audiomack",
+    nameKey: "site_audiomack",
+    region: "overseas",
+    category: "music",
+    website: "https://audiomack.com/",
+    media: ["audio", "cover"],
+    status: "engine",
+    searchTerms: ["Audiomack"],
+  },
+  {
+    id: "kick",
+    nameKey: "site_kick",
+    region: "overseas",
+    category: "live",
+    website: "https://kick.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Kick"],
+  },
+  {
+    id: "steam",
+    nameKey: "site_steam",
+    region: "overseas",
+    category: "video",
+    website: "https://store.steampowered.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Steam"],
+  },
+  {
+    id: "steamcommunity",
+    nameKey: "site_steamcommunity",
+    region: "overseas",
+    category: "social",
+    website: "https://steamcommunity.com/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Steam Community"],
+  },
+  {
+    id: "archive",
+    nameKey: "site_archive",
+    region: "overseas",
+    category: "video",
+    website: "https://archive.org/",
+    media: ["video", "audio", "cover"],
+    status: "engine",
+    searchTerms: ["Internet Archive"],
+    extractorPrefix: "archive.org",
+  },
+  {
+    id: "behance",
+    nameKey: "site_behance",
+    region: "overseas",
+    category: "creative",
+    website: "https://www.behance.net/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Behance"],
+  },
+  {
+    id: "artstation",
+    nameKey: "site_artstation",
+    region: "overseas",
+    category: "creative",
+    website: "https://www.artstation.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["ArtStation"],
+  },
+  {
+    id: "dribbble",
+    nameKey: "site_dribbble",
+    region: "overseas",
+    category: "creative",
+    website: "https://dribbble.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Dribbble"],
+  },
+  {
+    id: "huaban",
+    nameKey: "site_huaban",
+    region: "domestic",
+    category: "creative",
+    website: "https://huaban.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["花瓣网", "Huaban", "花瓣網"],
+  },
+  {
+    id: "zcool",
+    nameKey: "site_zcool",
+    region: "domestic",
+    category: "creative",
+    website: "https://www.zcool.com.cn/",
+    media: [],
+    status: "browser",
+    searchTerms: ["站酷", "ZCOOL"],
+  },
+  {
+    id: "unsplash",
+    nameKey: "site_unsplash",
+    region: "overseas",
+    category: "creative",
+    website: "https://unsplash.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Unsplash"],
+  },
+  {
+    id: "pexels",
+    nameKey: "site_pexels",
+    region: "overseas",
+    category: "creative",
+    website: "https://www.pexels.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Pexels"],
+  },
+  {
+    id: "pixabay",
+    nameKey: "site_pixabay",
+    region: "overseas",
+    category: "creative",
+    website: "https://pixabay.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Pixabay"],
+  },
+  {
+    id: "giphy",
+    nameKey: "site_giphy",
+    region: "overseas",
+    category: "creative",
+    website: "https://giphy.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["GIPHY"],
+  },
+  {
+    id: "mixkit",
+    nameKey: "site_mixkit",
+    region: "overseas",
+    category: "creative",
+    website: "https://mixkit.co/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Mixkit"],
+  },
+  {
+    id: "freepik",
+    nameKey: "site_freepik",
+    region: "overseas",
+    category: "creative",
+    website: "https://www.freepik.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Freepik"],
+  },
+  {
+    id: "suno",
+    nameKey: "site_suno",
+    region: "overseas",
+    category: "creative",
+    website: "https://suno.com/",
+    media: [],
+    status: "browser",
+    searchTerms: ["Suno"],
+  },
 ];
+export const defaultShortcuts = [
+  "bilibili",
+  "douyin",
+  "xiaohongshu",
+  "kuaishou",
+  "weibo",
+  "zhihu",
+  "qqvideo",
+  "youku",
+  "iqiyi",
+  "netease",
+  "youtube",
+  "x",
+  "instagram",
+  "tiktok",
+  "vimeo",
+  "twitch",
+  "pinterest",
+  "pixiv",
+  "reddit",
+  "soundcloud",
+  "acfun",
+  "qqmusic",
+  "douyu",
+  "huaban",
+  "facebook",
+  "niconico",
+  "behance",
+  "unsplash",
+];
+
+const hostIndex = new Map<string, SupportedPlatform>();
+for (const site of PLATFORM_CATALOG) {
+  hostIndex.set(new URL(site.website).hostname.replace(/^www\./, ""), site);
+  for (const alias of site.aliases ?? []) hostIndex.set(alias, site);
+}
+export function platformForHost(host: string): SupportedPlatform | undefined {
+  let domain = host;
+  while (domain.includes(".")) {
+    const found = hostIndex.get(domain);
+    if (found) return found;
+    domain = domain.slice(domain.indexOf(".") + 1);
+  }
+  return undefined;
+}
 
 export function platformDetailKeys(platform: SupportedPlatform) {
   return {
     evidence:
-      platform.status === "engine"
+      platform.status === "engine" || platform.status === "browser"
         ? "pEngineEvidence"
         : `pEvidence_${platform.id}`,
     limit:
-      platform.status === "engine" ? "pEngineLimit" : `pLimit_${platform.id}`,
+      platform.status === "engine" || platform.status === "browser"
+        ? "pEngineLimit"
+        : `pLimit_${platform.id}`,
   };
 }
 
@@ -249,13 +708,7 @@ export function platformSearch(query: string) {
     if (url.username || url.password || !url.hostname.includes("."))
       return { text };
     const host = url.hostname.replace(/^www\./, "");
-    const id =
-      presetForURL(url.href)?.id ??
-      (host === "b23.tv"
-        ? "bilibili"
-        : host === "xhslink.com"
-          ? "xiaohongshu"
-          : undefined);
+    const id = platformForHost(host)?.id;
     return { text, host, id };
   } catch {
     return { text };
@@ -267,6 +720,13 @@ export function filterPlatforms(
   filters: PlatformFilters,
 ): SupportedPlatform[] {
   const { text: query, id } = platformSearch(filters.query);
+  const exact =
+    id ??
+    catalog.find(
+      (item) =>
+        item.id === query ||
+        item.searchTerms.some((term) => term.toLowerCase() === query),
+    )?.id;
   return catalog.filter((platform) => {
     if (filters.region !== "all" && platform.region !== filters.region)
       return false;
@@ -274,10 +734,13 @@ export function filterPlatforms(
       return false;
     if (filters.status !== "all" && platform.status !== filters.status)
       return false;
+    if (exact) return platform.id === exact;
     return (
       !query ||
-      platform.id === id ||
       platform.id.toLowerCase().includes(query) ||
+      new URL(platform.website).hostname
+        .replace(/^www\./, "")
+        .includes(query) ||
       platform.searchTerms.some((term) => term.toLowerCase().includes(query))
     );
   });

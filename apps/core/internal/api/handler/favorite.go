@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"caorushizi.cn/mediago/internal/api/dto"
 	"caorushizi.cn/mediago/internal/i18n"
@@ -69,6 +70,26 @@ func (h *FavoriteHandler) Create(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, dto.SuccessResponse{Success: true, Code: http.StatusOK, Message: i18n.T(c, i18n.MsgOK), Data: fav})
+}
+
+func (h *FavoriteHandler) Rename(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Code: 400, Message: i18n.T(c, i18n.MsgInvalidID)})
+		return
+	}
+	var req struct {
+		Title string `json:"title" binding:"required,max=256"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || strings.TrimSpace(req.Title) == "" {
+		c.JSON(http.StatusBadRequest, dto.ErrorResponse{Code: 400, Message: "Invalid favorite title"})
+		return
+	}
+	if err := h.svc.RenameFavorite(id, strings.TrimSpace(req.Title)); err != nil {
+		c.JSON(http.StatusInternalServerError, dto.ErrorResponse{Code: 500, Message: err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, dto.SuccessResponse{Success: true, Code: 200, Message: i18n.T(c, i18n.MsgOK)})
 }
 
 // Delete removes a favorite.

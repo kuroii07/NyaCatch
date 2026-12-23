@@ -11,6 +11,9 @@ export const addFavorite = (fav: {
   icon?: string;
 }): Promise<Favorite> => http.post("/api/favorites", fav);
 
+export const renameFavorite = (id: number, title: string): Promise<void> =>
+  http.put(`/api/favorites/${id}/title`, { title });
+
 export const removeFavorite = (id: number): Promise<void> =>
   http.delete(`/api/favorites/${id}`);
 

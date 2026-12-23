@@ -3,7 +3,7 @@ import { Modal } from "antd";
 import { ArrowRight, Link2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { findPlatform, platformDetailKeys } from "./platforms";
+import { findPlatform } from "./platforms";
 import {
   preparePlatformLinks,
   type PlatformParserTarget,
@@ -13,10 +13,12 @@ export function PlatformParserDialog({
   open,
   target,
   onClose,
+  initialText = "",
 }: {
   open: boolean;
   target: PlatformParserTarget | null;
   onClose: () => void;
+  initialText?: string;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -31,11 +33,11 @@ export function PlatformParserDialog({
   const multiple = prepared.links.length > 1 && !prepared.error;
   useEffect(() => {
     if (open) {
-      setText("");
+      setText(initialText);
       setError("");
       submitting.current = false;
     }
-  }, [open, target]);
+  }, [open, initialText]);
 
   function submit() {
     if (submitting.current) return;
@@ -104,11 +106,7 @@ export function PlatformParserDialog({
           {error}
         </div>
         <p id="platform-parser-note" className="p-parser-note">
-          {multiple
-            ? t("ppMultiHint")
-            : platform
-              ? t(platformDetailKeys(platform).limit)
-              : t("ppCatalogHint")}
+          {multiple && t("ppMultiHint")}
         </p>
         <div className="p-parser-footer">
           <span>{t("ppNoTask")}</span>

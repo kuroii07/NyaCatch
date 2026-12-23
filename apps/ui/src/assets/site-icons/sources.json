@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-15T14:24:02.167Z",
+  "fetchedAt": "2026-12-23T14:31:11.699934+00:00",
   "icons": [
     {
       "id": "bilibili",
@@ -10,44 +10,20 @@
       "sha256": "2681561eb24e7435fea1acf26f3af95e4efc9f7d451587b58bef62f030f337e9"
     },
     {
+      "id": "douyin",
+      "file": "douyin.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.douyin.com&sz=128",
+      "bytes": 1601,
+      "extension": "png",
+      "sha256": "00577471ebd506d56320452666214e7cabac1c66c7a4686ffa95197c8d562076"
+    },
+    {
       "id": "xiaohongshu",
       "file": "xiaohongshu.ico",
       "source": "https://www.xiaohongshu.com/favicon.ico",
       "bytes": 4286,
       "extension": "ico",
       "sha256": "33b25a8e2b0a67d2fc58eb6739a608211af9e62b3fdd935e7ce7e1ce12963372"
-    },
-    {
-      "id": "zhihu",
-      "file": "zhihu.ico",
-      "source": "https://static.zhihu.com/heifetz/favicon.ico",
-      "bytes": 4286,
-      "extension": "ico",
-      "sha256": "ca501e1d6c35f64b94d78bbabad986fe888d6aab08702a0083ba88076ad60f37"
-    },
-    {
-      "id": "douyin",
-      "file": "douyin.ico",
-      "source": "https://www.douyin.com/favicon.ico",
-      "bytes": 4286,
-      "extension": "ico",
-      "sha256": "e67348e3ab54fa207e1ce4be78e8399d1b73a794d819a17d8656ea2b17a1109d"
-    },
-    {
-      "id": "weibo",
-      "file": "weibo.ico",
-      "source": "https://weibo.com/favicon.ico",
-      "bytes": 10134,
-      "extension": "ico",
-      "sha256": "b86c00f90f8b742d1fb477034fb1916832857b8ac8a77f34a9c2904f3051194a"
-    },
-    {
-      "id": "qqvideo",
-      "file": "qqvideo.ico",
-      "source": "https://v.qq.com/favicon.ico",
-      "bytes": 4286,
-      "extension": "ico",
-      "sha256": "2f96726424fa3c378105289868902ebd091e5597c59e65ae36d09ef6a04aabd1"
     },
     {
       "id": "kuaishou",
@@ -58,28 +34,52 @@
       "sha256": "b41bf5fb2d4ac584399902bb5b342f4b41e48c875053d962d3fe3d8a95abb4b3"
     },
     {
-      "id": "netease",
-      "file": "netease.ico",
-      "source": "https://s1.music.126.net/style/favicon.ico",
-      "bytes": 4286,
+      "id": "weibo",
+      "file": "weibo.ico",
+      "source": "https://weibo.com/favicon.ico",
+      "bytes": 10134,
       "extension": "ico",
-      "sha256": "90d4c1e2dcc6f2728a2627a6a625879e8305821bf1bb297a1041e6ccca0d13b1"
+      "sha256": "b86c00f90f8b742d1fb477034fb1916832857b8ac8a77f34a9c2904f3051194a"
     },
     {
-      "id": "iqiyi",
-      "file": "iqiyi.ico",
-      "source": "https://www.iqiyi.com/favicon.ico",
-      "bytes": 32038,
+      "id": "zhihu",
+      "file": "zhihu.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.zhihu.com&sz=128",
+      "bytes": 2840,
+      "extension": "png",
+      "sha256": "03f26fd812744bb1856500eb933a7881879c9305a01389e5c8eecd221b58f442"
+    },
+    {
+      "id": "qqvideo",
+      "file": "qqvideo.ico",
+      "source": "https://v.qq.com/favicon.ico",
+      "bytes": 4286,
       "extension": "ico",
-      "sha256": "4134a7da324ec4060a2b11843d3bd8d5545b266a27ff72b0b82bddbc3e6a8b39"
+      "sha256": "2f96726424fa3c378105289868902ebd091e5597c59e65ae36d09ef6a04aabd1"
     },
     {
       "id": "youku",
-      "file": "youku.ico",
-      "source": "https://www.youku.com/favicon.ico",
-      "bytes": 9662,
-      "extension": "ico",
-      "sha256": "4c42f39c6e0254900256e70bb876eceacd0f5f2434ec6502d4e9d81de686a3da"
+      "file": "youku.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.youku.com&sz=128",
+      "bytes": 1807,
+      "extension": "png",
+      "sha256": "7487803f0694d948235054ee398f39dbfdfae5ff3122d82ea25e2e4f8b831b2c"
+    },
+    {
+      "id": "iqiyi",
+      "file": "iqiyi.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.iqiyi.com&sz=128",
+      "bytes": 20119,
+      "extension": "png",
+      "sha256": "d2bbdae35d26e7d37a8a3d645e1e5ffe68617660cb1c996df1a793124b00a011"
+    },
+    {
+      "id": "netease",
+      "file": "netease.png",
+      "source": "https://www.google.com/s2/favicons?domain=music.163.com&sz=128",
+      "bytes": 1928,
+      "extension": "png",
+      "sha256": "9abf948feb2d6d431ad19ae14eaaafda866edacc97cc2fac51e5a56f189ee50b"
     },
     {
       "id": "youtube",
@@ -92,66 +92,10 @@
     {
       "id": "x",
       "file": "x.png",
-      "source": "https://abs.twimg.com/favicons/twitter.3.ico",
-      "bytes": 549,
+      "source": "https://www.google.com/s2/favicons?domain=x.com&sz=128",
+      "bytes": 1024,
       "extension": "png",
-      "sha256": "cc4939af5d16855f2bea8322dbf33461ebc6bfd092fa3e2291d87d3d83ebd8ed"
-    },
-    {
-      "id": "twitch",
-      "file": "twitch.ico",
-      "source": "https://www.twitch.tv/favicon.ico",
-      "bytes": 4286,
-      "extension": "ico",
-      "sha256": "451309e9f1bf7cf9bff43b0de54df290a4d74149a43f3ad483dde8f865e63a51"
-    },
-    {
-      "id": "tiktok",
-      "file": "tiktok.png",
-      "source": "https://www.tiktok.com/favicon.ico",
-      "bytes": 842,
-      "extension": "png",
-      "sha256": "d0d48654b83875f95e62ef0744e31de50aa9913c031eeee4a20f407485be3595"
-    },
-    {
-      "id": "pixiv",
-      "file": "pixiv.ico",
-      "source": "https://www.pixiv.net/favicon.ico",
-      "bytes": 9662,
-      "extension": "ico",
-      "sha256": "2d31fd6da3e57e7c1cbf8955ffc71df0330488cdb0d8255e7a17720b6f338b1a"
-    },
-    {
-      "id": "reddit",
-      "file": "reddit.png",
-      "source": "https://www.redditstatic.com/desktop2x/img/favicon/favicon-32x32.png",
-      "bytes": 1662,
-      "extension": "png",
-      "sha256": "58acb31ef9f7363f1afefc083bff69e8fe11d77115573b606a0fa05b2868c7d2"
-    },
-    {
-      "id": "vimeo",
-      "file": "vimeo.ico",
-      "source": "https://f.vimeocdn.com/images_v6/favicon.ico",
-      "bytes": 15086,
-      "extension": "ico",
-      "sha256": "3ffa2884919306bbd7c3c11da9003d384704df7714a40923a4d39c0e0213ec36"
-    },
-    {
-      "id": "pinterest",
-      "file": "pinterest.png",
-      "source": "https://s.pinimg.com/webapp/favicon-54a5b2af.png",
-      "bytes": 743,
-      "extension": "png",
-      "sha256": "b9945d0fac3a4173d811c657f192b77fba30af17fa108e3ae7312f8fe23db1d9"
-    },
-    {
-      "id": "soundcloud",
-      "file": "soundcloud.ico",
-      "source": "https://soundcloud.com/favicon.ico",
-      "bytes": 4286,
-      "extension": "ico",
-      "sha256": "adb156306b97757dfce12cf06006698210471e12c49aaddb414ed765cc32ec1f"
+      "sha256": "181049a23035b5a810077d45f33f97cd7b498afd6cd213633bd7426c6b3ad430"
     },
     {
       "id": "instagram",
@@ -160,6 +104,342 @@
       "bytes": 34715,
       "extension": "png",
       "sha256": "8878662ce6afc4a995bd80c67652a72642c9564b40cfc5ac94a802d7e0f8b6b1"
+    },
+    {
+      "id": "tiktok",
+      "file": "tiktok.png",
+      "source": "https://www.tiktok.com/apple-touch-icon.png",
+      "bytes": 27829,
+      "extension": "png",
+      "sha256": "5e9c735171956561f39711ea2c6b593ad1d288e53cad060237d0f986202ffb36"
+    },
+    {
+      "id": "vimeo",
+      "file": "vimeo.png",
+      "source": "https://www.google.com/s2/favicons?domain=vimeo.com&sz=128",
+      "bytes": 1584,
+      "extension": "png",
+      "sha256": "3699f4104367f1589ff36506d39e3e1c1ee4ad8749cf6ca75fcef026783cf101"
+    },
+    {
+      "id": "twitch",
+      "file": "twitch.png",
+      "source": "https://www.twitch.tv/apple-touch-icon.png",
+      "bytes": 524,
+      "extension": "png",
+      "sha256": "4538cd9223210b0f7a24837d162f77004557aa39f235a12e612bcd30ed84106b"
+    },
+    {
+      "id": "pinterest",
+      "file": "pinterest.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.pinterest.com&sz=128",
+      "bytes": 1262,
+      "extension": "png",
+      "sha256": "09a54dc5227a4c61eb143563895a045068af9b12444e5685f2e766bb01593561"
+    },
+    {
+      "id": "pixiv",
+      "file": "pixiv.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.pixiv.net&sz=128",
+      "bytes": 887,
+      "extension": "png",
+      "sha256": "3b7ad6562b45dcfba099655ae7dd82b970bf53240eabbd854b17d8abf2165404"
+    },
+    {
+      "id": "reddit",
+      "file": "reddit.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=128",
+      "bytes": 9182,
+      "extension": "png",
+      "sha256": "c380f7bdf06c34412a2b520aa25758a49ab3e557353697b1fbc68e70abb52090"
+    },
+    {
+      "id": "soundcloud",
+      "file": "soundcloud.png",
+      "source": "https://www.google.com/s2/favicons?domain=soundcloud.com&sz=128",
+      "bytes": 1661,
+      "extension": "png",
+      "sha256": "933c71c40d632f8ee5fa7af067f05b115d2dc4713b1d485f3c3e4d10b7e68302"
+    },
+    {
+      "id": "acfun",
+      "file": "acfun.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.acfun.cn&sz=128",
+      "bytes": 1857,
+      "extension": "png",
+      "sha256": "1f070dcea913ef4586eefa0a33f78a7055754b5791145a483e95621b7f2ea4e0"
+    },
+    {
+      "id": "ixigua",
+      "file": "ixigua.png",
+      "source": "https://www.ixigua.com/apple-touch-icon.png",
+      "bytes": 3645,
+      "extension": "png",
+      "sha256": "a8b6de485c219788cd63c95f68626b1ef00c3c9184684fbbd3173b71cb81e1eb"
+    },
+    {
+      "id": "mgtv",
+      "file": "mgtv.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.mgtv.com&sz=128",
+      "bytes": 1688,
+      "extension": "png",
+      "sha256": "fa516e0edc18795c9a61d234e6ba289c5fdf6a3d5017718f57d4deac4328eedf"
+    },
+    {
+      "id": "sohu",
+      "file": "sohu.png",
+      "source": "https://www.google.com/s2/favicons?domain=tv.sohu.com&sz=128",
+      "bytes": 4671,
+      "extension": "png",
+      "sha256": "16d5942c550bfa652f23b6f333b9e26cace2b2029e197e4f551b57e1d8286aa5"
+    },
+    {
+      "id": "qqmusic",
+      "file": "qqmusic.png",
+      "source": "https://www.google.com/s2/favicons?domain=y.qq.com&sz=128",
+      "bytes": 1512,
+      "extension": "png",
+      "sha256": "36abf999b856fd5166be6d8df6bfedd5c0e0ec39df4c2d550b995f303161f2c9"
+    },
+    {
+      "id": "ximalaya",
+      "file": "ximalaya.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.ximalaya.com&sz=128",
+      "bytes": 985,
+      "extension": "png",
+      "sha256": "0fd7a429c3c8d65185b19de09d39cd69d7b9a2080ba8b7e67b3965f74bd8e5a9"
+    },
+    {
+      "id": "douyu",
+      "file": "douyu.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.douyu.com&sz=128",
+      "bytes": 4123,
+      "extension": "png",
+      "sha256": "0579a1e64c2bf1eccab7036b2ca89e0b572c57329793871e0ff309c4f1fdcec2"
+    },
+    {
+      "id": "huya",
+      "file": "huya.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.huya.com&sz=128",
+      "bytes": 1330,
+      "extension": "png",
+      "sha256": "4efb5f50b8d39824227cf1adc48050bdf5ac4df3fa77dd5afd5f18031febb9e3"
+    },
+    {
+      "id": "facebook",
+      "file": "facebook.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.facebook.com&sz=128",
+      "bytes": 1664,
+      "extension": "png",
+      "sha256": "22ec3899db0c51ece4540bf08f152835b8ce78cfefea0e84853e0ab1e91a6065"
+    },
+    {
+      "id": "dailymotion",
+      "file": "dailymotion.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.dailymotion.com&sz=128",
+      "bytes": 1916,
+      "extension": "png",
+      "sha256": "df5e6df0aec21eb2eadaf13975657e06be49979d31b612aeeb8372c10b8a98ed"
+    },
+    {
+      "id": "niconico",
+      "file": "niconico.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.nicovideo.jp&sz=128",
+      "bytes": 701,
+      "extension": "png",
+      "sha256": "c4024b5a2b1845c96a7f57cbcb78f1d992a555500423b5d46a34576c755b405e"
+    },
+    {
+      "id": "bluesky",
+      "file": "bluesky.png",
+      "source": "https://www.google.com/s2/favicons?domain=bsky.app&sz=128",
+      "bytes": 1035,
+      "extension": "png",
+      "sha256": "e3b89517a1fe888bdfd35b4ff47b03a01616bc15d921edf0a0a204bacbd281d6"
+    },
+    {
+      "id": "tumblr",
+      "file": "tumblr.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.tumblr.com&sz=128",
+      "bytes": 1338,
+      "extension": "png",
+      "sha256": "bbde0dd126bf97fbe5aac449fcdfc2eaa5400229cbccc8d62b1e2497f1bfc716"
+    },
+    {
+      "id": "vk",
+      "file": "vk.png",
+      "source": "https://www.google.com/s2/favicons?domain=vk.com&sz=128",
+      "bytes": 1110,
+      "extension": "png",
+      "sha256": "db535a57afe6d5719419ea674c67cfc90f4690b95ae8ed6243195513c7bee0b2"
+    },
+    {
+      "id": "flickr",
+      "file": "flickr.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.flickr.com&sz=128",
+      "bytes": 877,
+      "extension": "png",
+      "sha256": "7038893b535230ace5aff4a53be3dcffe13ec896894633ff7b03a470626dc5d9"
+    },
+    {
+      "id": "imgur",
+      "file": "imgur.png",
+      "source": "https://www.google.com/s2/favicons?domain=imgur.com&sz=128",
+      "bytes": 3242,
+      "extension": "png",
+      "sha256": "1ea1f1deb3d613a4e8038646f93b8e373d983ad89b575982cd239065264f4dbd"
+    },
+    {
+      "id": "bandcamp",
+      "file": "bandcamp.png",
+      "source": "https://www.google.com/s2/favicons?domain=bandcamp.com&sz=128",
+      "bytes": 465,
+      "extension": "png",
+      "sha256": "d1e6fef1ce65d2cf219cc50aa4ad30597e6886f4003a194d6c93e4db1fa5f02e"
+    },
+    {
+      "id": "mixcloud",
+      "file": "mixcloud.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.mixcloud.com&sz=128",
+      "bytes": 1092,
+      "extension": "png",
+      "sha256": "38490f00dfca652069518088e3d2601e5301b2298e320942fd74fba7228053e1"
+    },
+    {
+      "id": "audiomack",
+      "file": "audiomack.png",
+      "source": "https://www.google.com/s2/favicons?domain=audiomack.com&sz=128",
+      "bytes": 1398,
+      "extension": "png",
+      "sha256": "d1239dcb82c37ee3733b9019d9fa616bdf83257adde8a14523ac7a104ea84240"
+    },
+    {
+      "id": "kick",
+      "file": "kick.png",
+      "source": "https://www.google.com/s2/favicons?domain=kick.com&sz=128",
+      "bytes": 416,
+      "extension": "png",
+      "sha256": "14538436975525ebc771303ee24068ef4e64c199b77b66ced10addbbd0da8dd5"
+    },
+    {
+      "id": "steam",
+      "file": "steam.png",
+      "source": "https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=128",
+      "bytes": 2467,
+      "extension": "png",
+      "sha256": "6adce9438cd8234560aa1435425cc284cab946c6812ddb7ce39b6e181b8424f1"
+    },
+    {
+      "id": "steamcommunity",
+      "file": "steamcommunity.png",
+      "source": "https://www.google.com/s2/favicons?domain=steamcommunity.com&sz=128",
+      "bytes": 2379,
+      "extension": "png",
+      "sha256": "8c5b516c78e2271ce5be8c78f07db3b16351884c7d18b952e4409d6716f0b8c2"
+    },
+    {
+      "id": "archive",
+      "file": "archive.png",
+      "source": "https://www.google.com/s2/favicons?domain=archive.org&sz=128",
+      "bytes": 1421,
+      "extension": "png",
+      "sha256": "0cc250c34a0d30e456fe3ebfc3e74e961d8ea8301887b99115a244c564769cc0"
+    },
+    {
+      "id": "behance",
+      "file": "behance.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.behance.net&sz=128",
+      "bytes": 1493,
+      "extension": "png",
+      "sha256": "0de5fd51fb7acac33066801b78c53c259c005bbc8905533b7c770c566e5698ae"
+    },
+    {
+      "id": "artstation",
+      "file": "artstation.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.artstation.com&sz=128",
+      "bytes": 3933,
+      "extension": "png",
+      "sha256": "c7ec1409ce64ad6b5ebe91211ffdd636135b1449035a78249de9c549389604e1"
+    },
+    {
+      "id": "dribbble",
+      "file": "dribbble.png",
+      "source": "https://www.google.com/s2/favicons?domain=dribbble.com&sz=128",
+      "bytes": 1761,
+      "extension": "png",
+      "sha256": "219981964293259f474033b807b2c00bfebd5d7bb977eeba1e4a17e982f82304"
+    },
+    {
+      "id": "huaban",
+      "file": "huaban.png",
+      "source": "https://www.google.com/s2/favicons?domain=huaban.com&sz=128",
+      "bytes": 1009,
+      "extension": "png",
+      "sha256": "851188e4b5f1afbaa09c004258310b348ddba6a06cbee9803e3d624fa21fb6e3"
+    },
+    {
+      "id": "zcool",
+      "file": "zcool.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.zcool.com.cn&sz=128",
+      "bytes": 4678,
+      "extension": "png",
+      "sha256": "ea65f63073e6a50169aa46a4e443b31f8d3bbf78a3a99d37ec134c3b06487d9d"
+    },
+    {
+      "id": "unsplash",
+      "file": "unsplash.png",
+      "source": "https://www.google.com/s2/favicons?domain=unsplash.com&sz=128",
+      "bytes": 202,
+      "extension": "png",
+      "sha256": "34de5ef99f635c29545e1f3481e98374317d5e2bfa3d258459b115ef0ad89143"
+    },
+    {
+      "id": "pexels",
+      "file": "pexels.ico",
+      "source": "https://icons.duckduckgo.com/ip3/www.pexels.com.ico",
+      "bytes": 32038,
+      "extension": "ico",
+      "sha256": "7cb05dee8a3a4dbdd086208678cbba9fa8701060b477b195eef8682209cd60dc"
+    },
+    {
+      "id": "pixabay",
+      "file": "pixabay.png",
+      "source": "https://www.google.com/s2/favicons?domain=pixabay.com&sz=128",
+      "bytes": 1242,
+      "extension": "png",
+      "sha256": "fe48b25c84585199fe87319e69715954d1b9bcee9924418e5d66166015a0382c"
+    },
+    {
+      "id": "giphy",
+      "file": "giphy.png",
+      "source": "https://www.google.com/s2/favicons?domain=giphy.com&sz=128",
+      "bytes": 714,
+      "extension": "png",
+      "sha256": "30d10554495a2d31179377b681242fa4a270f878688f1e0a3e563b6adc1c9417"
+    },
+    {
+      "id": "mixkit",
+      "file": "mixkit.png",
+      "source": "https://www.google.com/s2/favicons?domain=mixkit.co&sz=128",
+      "bytes": 1267,
+      "extension": "png",
+      "sha256": "37c3b20fbed5ddc2e001ba6189b5b48ce0f78233e387aa4b0355b24d03ef2750"
+    },
+    {
+      "id": "freepik",
+      "file": "freepik.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.freepik.com&sz=128",
+      "bytes": 1111,
+      "extension": "png",
+      "sha256": "e94876a4a5f7436372f621c8b62095d1694d8284cd96135bd34637210f8a2092"
+    },
+    {
+      "id": "suno",
+      "file": "suno.png",
+      "source": "https://www.google.com/s2/favicons?domain=suno.com&sz=128",
+      "bytes": 5703,
+      "extension": "png",
+      "sha256": "12e33873b70012bfc0ff17c6ee15573546bad1b612e88553b383e1ef359732bf"
     }
   ]
 }

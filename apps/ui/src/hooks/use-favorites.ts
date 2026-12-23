@@ -19,12 +19,12 @@ export function useFavorites() {
     icon?: string;
   }) => {
     await addFavApi(fav);
-    mutate();
+    await mutate();
   };
 
   const removeFavorite = async (id: number) => {
     await removeFavApi(id);
-    mutate();
+    await mutate();
   };
 
   return {
